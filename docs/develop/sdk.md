@@ -186,8 +186,10 @@ and in the edge's Properties panel under **Recorded with this link**, so it is t
 and when your source observed the link (`source`, `first_seen`, `last_seen`, …).
 
 Nodes read back through `get`, `list` and `neighbors`, and the node `createNode` returns, carry a
-copy of their `data`, nested lists and objects included, so changing it changes nothing in the
-project or in what the run staged; write with `updateNode`.
+copy of their visible `data` (keys starting with `_` are hidden and never handed out here), nested
+lists and objects included, so changing it changes nothing in the project or in what the run staged;
+write with `updateNode`. If this plugin has previously retained raw results on a node, `node.hidden`
+carries a summary of its own `__plugin_results` slot (absent when empty).
 
 Edges read back through `edges` and `neighbors` carry `id`, `from_node_id`, `to_node_id`, `label`
 and the edge's `data` as the project holds it: what its writers recorded and the host's own keys,
@@ -207,8 +209,9 @@ Present iff a [`network`](../reference/scopes.md#network) or
 desktop app, `web_probe` — then only `probe` exists). `fetch` is limited to the
 `manifest.scopes.network` endpoints, the addresses the analyst set for `network_configurable`, and
 their declared `methods`. While a configurable address is not set, a request for it rejects with an
-`Error` that names the setting. Requests are sent without cookies and pass your request
-headers, including `Authorization`, through unchanged. A request that carries any header or a body
+`Error` that names the setting. Requests are sent without cookies and with `referrerPolicy: "no-referrer"`, and pass your request
+headers, including `Authorization`, through unchanged. `SafeResponse.headers` carries every response
+header exposed by the runtime (not filtered). A request that carries any header or a body
 does not follow a redirect: a 3xx answer rejects with an `Error` whose message starts with
 `redirect not followed`. A request with neither follows redirects as the browser does.
 The six reference plugins use **no** network.
@@ -303,6 +306,49 @@ ctx.config?: Readonly<Record<string, string | number | boolean>>
     not in the scopes schema; the app ignores it and grants nothing, so remove it. Report what
     you found by writing it into the graph instead.
 
+### Retaining raw API results {#retain}
+
+Plugins that call external APIs can attach the latest successful raw response to a node as a
+read-only hidden field (`__plugin_results`), inspected by the analyst under
+[Properties → Table → Plugin raw results](../guide/properties.md#plugin-raw-results):
+
+```ts
+ctx.retain?(
+  nodeId: string,
+  op: string,
+  response: SafeResponse | SafeProbeResponse | RetainInput,
+  opts?: RetainOptions,
+): Promise<RetainResult>
+
+ctx.retainExcerpt?(
+  nodeId: string,
+  op: string,
+  response: SafeResponse | SafeProbeResponse | RetainInput,
+  pointers: string | string[],
+  opts?: RetainOptions,
+): Promise<RetainResult>
+```
+
+- **Feature-detect first.** Both methods are optional — absent in older app builds, and absent when
+  the analyst turns off **Keep raw results** for the plugin (`Off` instead of `Latest`). Check
+  `typeof ctx.retain === "function"` (or `typeof ctx.retainExcerpt === "function"`) before calling.
+- **One latest successful answer per `(plugin, op)`.** `op` is a lowercase call name matching
+  `/^[a-z][a-z0-9_]{0,63}$/`. Only HTTP 2xx text/JSON responses are kept (binary
+  `bodyEncoding: "base64"` and non-2xx responses are refused); a new call replaces the previous
+  entry. `RetainOptions.history` is accepted for backwards compatibility and ignored.
+- **Excerpts for multi-node responses.** Use `retainExcerpt` with one or more JSON Pointers
+  (`"/matches/3"`) when one response describes many nodes so the host cuts the excerpt and records
+  the pointers rather than storing the whole page on every node.
+- **Host-populated metadata & privacy.** The host records timestamp, plugin version, pack ref,
+  HTTP status, `content_type`, truncation/sanitization flags, call `params`, and (for excerpts) the
+  JSON Pointers — never other response headers, request URLs, or request headers. Entries containing
+  plugin config secrets or session tokens are refused. Limits: 512 KiB per entry body, 2 MiB hidden
+  data per node, 32 MiB per run in memory. Refusals resolve `{ kept: false, reason }` without
+  throwing.
+- **Staged with the run.** Retained entries are held in memory and sent in follow-up batch writes
+  once the analyst applies the run (or directly when a run stages only raw results and zero graph
+  changes).
+
 ### Bulk ops
 
 `deleteNodes(ids[])` and `deleteEdges(ids[])` are each a **single bridge call** that stages one
@@ -357,9 +403,10 @@ The mock differs from the app in ways a passing test can hide:
 - `run.platform` is always `"web"`.
 
 `MockContextOptions` accepts `nodes`, `edges`, `params`, `config`, `selection`, `grantedScopes`,
-`projectId`, `pluginId`, `signal`, `netHandler`, and `probeHandler`. The `ctx.mock` record
-exposes `nodes`, `edges`, `createdNodes`, `createdEdges`, `deletedNodeIds`, `deletedEdgeIds`,
-`updatedNodes`, and `progress`. See [quickstart](quickstart.md) for a full test example.
+`projectId`, `pluginId`, `signal`, `netHandler`, `probeHandler`, and `retain` (`true` or a handler
+returning a `RetainResult`; absent by default so tests can exercise both paths). The `ctx.mock`
+record exposes `nodes`, `edges`, `createdNodes`, `createdEdges`, `deletedNodeIds`, `deletedEdgeIds`,
+`updatedNodes`, `progress`, and `retained`. See [quickstart](quickstart.md) for a full test example.
 
 !!! note "Reference implementation"
     `createMockContext` is implemented in `sdk.ts` itself; treat the names above as the stable

@@ -45,36 +45,57 @@ AI 에이전트가 시작한 플러그인 실행에는 따로 **Tasks** 행이 �
 
 ## AI 에이전트 패널 {#the-ai-agent-panel}
 
-AI 에이전트 패널 머리글에는 **AI Agent**, 대화 제목, 사용 중인 모델(모델을 누르면 바꿀 수 있습니다)이 표시되고, 그 뒤에 **Setup**, **⋯**, **Close**가 있습니다. **Setup**은 세 탭이 있는 서랍을 엽니다:
+AI 에이전트 패널은 캔버스 위에 떠 있는 창입니다(머리글을 끌어 옮기고, 머리글을 더블클릭해 최대화하고, 가장자리를 끌어 크기를 조절합니다. 같은 세션에서 패널을 다시 열면 마지막 위치와 크기로 열립니다). 머리글에는 **AI Agent**, 현재 대화 제목을 보여 주는 **세션 전환기**(실행 중인 다른 대화가 있으면 개수 배지 표시), 사용 중인 **모델**(누르면 **Setup → Settings**가 열림), 그리고 **Setup**, **⋯**, **Close**가 있습니다.
 
-- **Session scope** — 이 대화에만 적용되는 경계: **Rules**, **Already allowed**, **Hosts nothing may collect from**(하위 도메인 포함), **Tools ruled out**. 새 채팅은 스코프 없이 시작하므로, 한 대화에서 정한 경계는 같은 프로젝트의 다른 대화에는 적용되지 않습니다. 규칙과 허용 사항은 에이전트에게 전달되고, 호스트와 도구는 코드로도 강제되어 이를 넘는 호출은 거부됩니다([에이전트가 할 수 있는 일](#what-the-agent-can-do) 참고). 스코프가 적용 중이면 **Setup** 버튼에 청록색 점이 표시됩니다.
+**세션 전환기**를 누르면 이전 대화를 검색(**Search chats…**)하거나 **New** 버튼으로 새 채팅을 시작하고, 대화 제목을 인라인으로 바꾸거나(**Rename**), 중요한 대화를 목록 맨 위에 고정(**Pin** / **Unpin**)할 수 있습니다. 실행 중인 대화에는 맥박처럼 깜빡이는 점이 표시됩니다.
+
+**Setup**은 세 탭이 있는 서랍을 엽니다(스코프가 적용 중이면 **Setup** 버튼에 청록색 점이, 프로젝트 메모리가 있으면 메모 개수 배지가 표시됩니다):
+
+- **Session scope** — 이 대화에만 적용되는 경계: **Rules**, **Already allowed**, **Hosts nothing may collect from**(하위 도메인 포함), **Tools ruled out**. 새 채팅은 스코프 없이 시작하므로, 한 대화에서 정한 경계는 같은 프로젝트의 다른 대화에는 적용되지 않습니다. 규칙과 허용 사항은 에이전트에게 전달되고, 호스트와 도구는 코드로도 강제되어 이를 넘는 호출은 거부됩니다([에이전트가 할 수 있는 일](#what-the-agent-can-do) 참고).
 - **Project memory** — 에이전트의 메모로, 프로젝트의 모든 대화가 함께 씁니다.
-- **Settings** — 프로바이더, 모델, 키, 그리고 **Advanced** 아래의 **Temperature**, **Max output tokens**, **Context window**, **Seed**. 여기서 정한 temperature, max output tokens, seed는 이 브라우저에서 **Settings → AI agent**의 기본값보다 우선하며, 비워 두면 그 기본값을 따릅니다. **Context window**는 압축 시점을 계산할 때 기준으로 삼는 컨텍스트 윈도우 크기로, Vineyard가 모델의 윈도우 크기를 모를 때 설정합니다([대화 압축](#conversation-compaction-token-compression) 참고).
+- **Settings** — 프로바이더, 모델, 키와 함께 다음을 설정합니다:
+    - **모델 기능 배지** — **Tools** / **No tools** / **Tools ?**, **Reasoning** / **Standard**, **Image**, **PDF**, **JSON Schema**, 컨텍스트 윈도우 크기를 표시합니다. **Probe / edit inputs**를 펼치면 **Image input**·**PDF input** 스위치를 직접 켜고 끄거나, **Probe vision**으로 실시간 비전 지원을 확인하거나, **Reset**으로 수동 재정의를 초기화할 수 있습니다.
+    - **Fast-vs-Strong model routing (optional)** — 별도의 **Utility model (planner · compaction · repair)**(독립 스켑틱 검증에도 사용할지 선택 가능)과 **Parallel worker model (`investigate_in_parallel`)**을 이미 키를 저장해 둔 프로바이더로 지정할 수 있습니다. 비워 두거나 키가 없는 슬롯은 메인 모델로 대체됩니다.
+    - **Advanced** — **Temperature**, **Max output tokens**, **Context window**, **Seed**. 여기서 정한 temperature, max output tokens, seed는 이 브라우저에서 **Settings → AI agent**의 기본값보다 우선하며, 비워 두면 그 기본값을 따릅니다. **Context window**는 압축 시점을 계산할 때 기준으로 삼는 컨텍스트 윈도우 크기로, Vineyard가 모델의 윈도우 크기를 모를 때 설정합니다([대화 압축](#conversation-compaction-token-compression) 참고).
 
 **⋯**에는 **Export this conversation as HTML**, **Open the agent's working folder**(데스크탑 앱에서만), **Delete conversation…**이 있습니다. 내보낸 페이지는 그것만으로 읽을 수 있으며, 페이지의 **Save as JSON** 버튼은 같은 기록을 JSON으로 저장합니다.
 
 <figure class="vy-shot" markdown="span">
   ![Setup을 연 AI 에이전트 패널](../assets/guide/ai-setup.webp){ width="800" loading=lazy }
-  <figcaption>Setup을 Session scope 탭으로 연 AI 에이전트 패널. 입력창 위의 칩은 다음 메시지의 적용 방식, 명령 실행, follow-up 턴을 보여 줍니다.</figcaption>
+  <figcaption>Setup을 Session scope 탭으로 연 AI 에이전트 패널. 입력창 위의 칩은 다음 메시지의 적용 방식, 명령 실행, follow-up 턴, 추론 강도, 컨텍스트 점유율을 보여 줍니다.</figcaption>
 </figure>
 
-입력창 위의 칩 한 줄은 다음 메시지가 어떤 설정으로 실행될지 보여 줍니다. 적용 방식 칩과 **Commands** 칩은 이 대화에만 적용되는 메뉴를 열며, **Follow my settings**를 고르면 계정 설정으로 돌아갑니다. **Follow-up**은 다음 메시지 하나에만 적용됩니다:
+입력창 위의 칩 한 줄은 다음 메시지가 어떤 설정으로 실행될지 보여 줍니다. 적용 방식, **Commands**, **Effort** 칩은 이 대화에만 적용되는 메뉴를 열며, **Follow my settings**를 고르면 계정 설정으로 돌아갑니다. **Follow-up**은 다음 메시지 하나에만 적용됩니다:
 
 - 첫 번째 칩은 에이전트의 변경을 누가 적용하는지 보여 줍니다: **Review everything**, **Review everything (AI-assisted)**(같은 검토이되, 에이전트의 제안에 따라 일부 항목이 미리 체크 해제됨), **Apply automatically**. 변경이 검토 없이 반영되는 동안에는 호박색으로 바뀝니다. 이 메뉴에는 **Stop and ask before anything is removed or overwritten**과 **Have an independent check test each inference**도 있습니다. 검증이 실행되면 Review 대화상자에 각 행의 판정을 보여 주는 **Check** 열(*supported*, *weak*, *unresolved*, *refuted*, *not checked*, *check failed*, 에이전트가 철회한 변경은 *dropped*)이 추가되고, 목록 아래의 **Independent check** 창에 포커스된 행의 주장, 그에 대한 반론, 무엇으로 판가름 날지가 표시됩니다. 창의 위쪽 가장자리를 끌어 크기를 조절할 수 있습니다.
 - **Commands**(데스크탑 앱에서만) — 에이전트가 이 컴퓨터에서 명령을 실행해도 되는지: **Do not run commands**, **Ask every time**, **Ask only for risky commands**, **Never ask**. 묻지 않고 명령을 실행하는 동안 칩이 빨간색입니다.
 - **Follow-up** — **Keep working after this turn, on its own**을 켜고 턴 수를 정하면, 에이전트가 그 턴 수까지 묻지 않고 이어서 작업합니다. **Apply automatically**가 필요하며, 보낸 메시지 하나가 끝나면 다시 꺼집니다.
+- **Effort** — 대화별 추론 강도(**Provider default**, 또는 **Off**, **Minimal**, **Low**, **Medium**, **High**, **Extra high**, **Max**. OpenRouter 모델은 해당 모델이 지원하는 단계만 표시). 턴이 실행되는 동안에는 잠겨 있으며 다음 메시지부터 적용됩니다. 추론을 지원하지 않는 모델에서는 흐리게 표시됩니다.
+- **컨텍스트 점유율** (`<pct>% · <limit>`) — 대화가 모델의 컨텍스트 윈도우를 얼마나 채우고 있는지 보여 줍니다. 턴이 충분히 쌓이면 이 버튼을 눌러 수동 [대화 압축](#conversation-compaction-token-compression)을 실행할 수 있습니다.
 
 <figure class="vy-shot" markdown="span">
   ![Apply 칩 메뉴](../assets/guide/ai-apply-menu.webp){ width="292" loading=lazy }
   <figcaption>첫 번째 칩의 메뉴. 여기서는 Apply automatically에 독립 검증을 켠 상태입니다.</figcaption>
 </figure>
 
+### 메시지 작성, 첨부, 방향 수정 및 탐색 {#composing-attachments-steering}
+
+- **슬래시 명령과 `@` 멘션.** 입력창에 `/`를 치면 내장 명령(`/compact`, `/scope`, `/export`, `/new`, 설치된 스킬팩용 `/skill <이름>`)을, `@`를 치면 그래프의 노드를 참조할 수 있습니다.
+- **멀티모달 첨부.** 클립 버튼(**Attach screenshot, PDF, or log/IOC file**), 입력창으로 드래그 앤 드롭, 또는 붙여넣기(`⌘V` / `Ctrl+V`)로 **메시지당 최대 4개**의 파일을 첨부할 수 있습니다:
+    - **이미지**(`PNG`, `JPEG`, `WebP`, `GIF`, 각 최대 5 MiB)와 **PDF**(각 최대 5 MiB) — 현재 모델의 기능 배지를 확인해 지원하지 않는 형식이면 경고를 띄우고, 파일을 빼거나 **Setup → Settings**의 **Probe / edit inputs**를 조정하기 전까지 전송을 막습니다.
+    - **텍스트·로그·IOC 파일**(`.txt`, `.log`, `.csv`, `.tsv`, `.json`, `.jsonl`, `.eml`, `.md`, `.xml`, `.yaml`, `.stix`, `.ioc`, `.yara`, 스크립트 등, 각 최대 200 KiB) — 지시문이 아닌 외부 데이터로 감싸 본문에 포함되므로 모든 모델에서 사용할 수 있습니다.
+    - 첨부 파일은 대화와 함께 이 기기의 IndexedDB에 보관되어 채팅을 다시 열어도 그대로 표시됩니다.
+- **실행 중 방향 수정(Mid-turn steering).** 턴이 실행되는 동안에도(검토 대기로 막혀 있지 않다면) 입력창이 열려 있습니다(**Steer the running turn…**). 보완 지시나 새 단서를 입력하고 **Enter**(또는 대기열 버튼)를 누르면 **Queued to steer next step:** 아래에 쌓이며(각 항목의 **×**로 취소 가능), 에이전트의 다음 단계 직전에 현재 턴으로 주입되어 답변의 **Steered mid-turn:** 영역에 기록됩니다.
+- **대화형 질문 (`ask_analyst`).** 에이전트가 진행 전에 분석가의 판단이 필요하면 그 자리에서 멈추고 상태 칩 위에 선택지 버튼, 선택적 자유 입력란, 닫기 버튼이 있는 질문 배너를 띄웁니다. 패널이 닫혀 있거나 다른 대화를 보는 중에 백그라운드 대화가 질문하면 **AI Agent needs your input** 모달이 열려 작업이 조용히 멈추지 않습니다.
+- **턴 바로가기 레일.** 대화가 3턴 이상이 되면 대화 왼쪽 가장자리에 사각형 점으로 된 세로 레일이 나타납니다. 점에 마우스를 올리면 질문·답변 요약, 턴 번호, 상태, 전체 일시·상대 시간이 담긴 미리보기 카드가 뜨고, 점을 클릭하면 접힌 이전 턴도 자동으로 펼치며 해당 턴으로 바로 이동합니다.
+- **Mermaid 다이어그램.** ```` ```mermaid ```` 코드 블록은 처음에 문법 강조 코드로 표시되며 **Render diagram** / **Show code**로 전환합니다. 렌더링된 다이어그램은 인라인 드래그 팬과 **Ctrl/⌘ + 스크롤** 확대/축소(25%–400%)를 지원하며, **Open larger view**를 누르면 별도 모달(**Mermaid diagram**, 일반 스크롤 확대/축소 25%–600%, 맞춤·100% 컨트롤, **Copy source**)로 크게 볼 수 있습니다.
+
 그 밖에 알아 둘 것:
 
 - 검토를 기다리는 변경이 있는 동안에는 메시지를 보낼 수 없습니다. 입력창 위 줄에 *N change(s) across M change sets need review*가 **Review**, **Discard all**과 함께 표시됩니다. 이 **Discard all**은 **Review** 대화상자의 것과 같게 동작합니다. 일부가 이미 적용된 변경 세트는 적용으로 기록되고, 나머지는 거부된 것으로 남습니다.
-- 에이전트가 계획을 세워 작업할 때는 대화 위에 **Plan** 띠가 나타납니다. 단서(lead)를 추가하거나, 우선순위를 올리거나 내리거나, 빼 버릴 수 있습니다. 에이전트는 다음 계획 갱신 때나 다음 턴이 시작될 때 이를 전달받습니다.
+- 에이전트가 계획을 세워 작업할 때는 대화 위에 **Plan** 띠가 나타납니다. 단서(lead)를 추가하거나, 우선순위를 올리거나 내리거나, 빼 버리거나, **Add a lead** 왼쪽의 분기 아이콘(**View investigation flow graph**)을 눌러 [Investigation flow](#investigation-flow) 모달을 열 수 있습니다. 계획 변경 사항은 다음 계획 갱신 때나 다음 턴이 시작될 때 에이전트에게 전달됩니다.
 - 도구 호출이 여러 번인 턴은 한 줄로 접힙니다. 이 줄은 호출 수를 세고, 에이전트가 읽은 Skill Pack을 책 아이콘 뒤에 표시하며(첫 번째는 이름으로, 나머지는 **+N**), 메모·오류·스테이징된 변경을 알려 줍니다. 누르면 펼쳐집니다.
-- 답변 속 이미지는 설명과 주소로만 표시되며, 불러오지 않습니다.
+- 답변 속 외부 이미지 URL은 설명과 주소로만 표시되며, 불러오지 않습니다.
 - 턴이 실행되는 동안 대화와 입력창 사이의 막대가 지금 하는 일을 보여 주고 경과 시간을 초 단위로 셉니다. *Planning…*, *Checking staged changes…*, *Applying staged changes…*, *Finishing the turn…*처럼 앱이 직접 알리는 단계에서는 청록색이고, 그 밖의 *Thinking…*, *Running*과 도구 이름, *Working…*에서는 보라색입니다.
 - **Show token usage**를 켜면(**Settings → AI agent**) 각 답변 아래에 그 턴이 쓴 토큰이 표시됩니다.
 
@@ -82,6 +103,14 @@ AI 에이전트 패널 머리글에는 **AI Agent**, 대화 제목, 사용 중�
   ![실행 중인 AI 에이전트 패널](../assets/guide/ai-agent-panel.webp){ width="800" loading=lazy }
   <figcaption>실행 중인 화면: 위쪽의 Plan, 자동 follow-up 턴, 에이전트가 읽은 스킬팩 이름이 붙은 채 한 줄로 접힌 도구 호출 18개.</figcaption>
 </figure>
+
+### Investigation flow {#investigation-flow}
+
+**Plan** 띠 머리글의 **View investigation flow graph**를 누르면 대화가 어떤 단서와 목표를 거쳐 전개되었는지 실시간 DAG로 확인할 수 있습니다. **Seed**(최초 요청), **Steer**(방향 수정 메모), **Goal**(목표 및 판정 배지), **Lead**(우선순위, 상태, 도구 호출·병렬 워커 수), **Evidence**(생성·참조된 그래프 엔티티) 노드가 **Derives**, **After**, **Pivots**, **Produces**, **Proves** 엣지로 이어집니다.
+
+- **실시간 갱신과 실행 표시.** 턴이 실행 중일 때는 진행 중인 단서 카드가 스피너와 점멸 표시로 강조되고 활성 엣지에 흐름 애니메이션이 나타나며, 작업 상태나 계획이 바뀌면 그래프가 자동으로 다시 그려집니다.
+- **스테이징 결과와 스켑틱 판정.** Evidence 카드에는 현재 스테이징 결과 배지(**EVIDENCE**, **APPLIED**, **PENDING**, **DISCARDED**, **EXCLUDED**, **FAILED**, **EXPIRED**, **DELETED**)와 독립 스켑틱 판정(**supported**, **plausible**, **speculative**, **unsupported**)이 표시됩니다. **Hide rejected**, **Active only**, **Retired** 필터로 원하는 항목만 추려 볼 수 있습니다.
+- **계보 강조, 위치 이동 및 캔버스 역추적.** 드래그로 이동하고 스크롤로 확대/축소(25%–250%)하며, 우측 하단 미니맵도 사용할 수 있습니다. 노드를 클릭하면 선행·후속 계보가 강조되고 하단 인스펙터가 열립니다(대기 중 항목은 **Open Review**, 그래프에 반영된 항목은 **Locate on canvas** 또는 더블클릭). 메인 캔버스에서 노드나 엣지를 선택한 상태로 **Investigation flow**를 열면 해당하는 Evidence 또는 Lead 노드로 자동 역추적해 가운데에 표시합니다(이 대화에서 만든 항목이 아닌 경우 안내 메시지를 표시합니다).
 
 ## 대화 닫기와 삭제 {#closing-and-deleting-a-conversation}
 
@@ -115,8 +144,9 @@ AI 에이전트 패널 머리글에는 **AI Agent**, 대화 제목, 사용 중�
 | 값으로 노드 고르기 | `filter_nodes` | 읽기 전용이며, 다른 읽기 도구처럼 이미 그래프에 들어간 것만 봅니다. 주어진 조건을 모두 만족하는 필드를 가진 노드를 고릅니다. 조건은 숫자나 날짜가 기준보다 앞이거나 뒤인지(`2026-12-31` 같은 날짜, 또는 지금부터 30일 뒤처럼 지금을 기준으로 센 날짜), 정확한 값이거나 목록의 값 중 하나인지, 필드가 어떤 텍스트를 포함하거나 정규식에 맞는지, 필드가 채워져 있는지, 지각 해시가 다른 해시와 몇 비트 이내로 다른지(기본 10비트, 최대 16비트)입니다. 텍스트 비교는 에이전트가 따로 요청하지 않으면 대소문자를 구분하지 않습니다. 도메인의 네임서버나 호스트의 열린 포트처럼 한 줄에 하나씩 또는 쉼표로 구분해 목록을 담은 텍스트 필드는 항목마다 비교하므로, 네임서버가 둘인 도메인은 그중 어느 쪽으로도 찾을 수 있습니다. 시각 없이 날짜만 있는 값은 그날 하루 전체로 봅니다. 한 번에 최대 100개를 돌려주고, 노드마다 조건이 읽은 값을 함께 보여 줍니다. `12.3K`로 적힌 팔로워 수, 조건이 가리키는 바로 그날의 시각 없는 날짜, 쉼표가 두 항목을 나누는 것인지 알 수 없는 값처럼 값을 비교할 수 없는 노드는 결과에서 빠지며, 에이전트가 나머지를 전부인 것처럼 보고하지 않도록 몇 개가 빠졌는지와 그 예시를 알려 줍니다. `similar_hashes`와 마찬가지로 빈 아이콘의 해시와 같거나 가까운 값은 비교하지 않으며, 그런 해시만 가진 노드가 몇 개인지와 이것이 답에서 빠진 부분이 아니라는 점을 에이전트에게 알려 줍니다. 어떤 노드에도 없는 필드에 대한 조건은 거부하고, 노드들이 가진 필드를 알려 줍니다. 정규식은 백그라운드에서 4,096자 이하의 값에만 시험하고 3초가 지나면 멈추므로, 끝없이 도는 패턴이 앱을 멈추게 할 수 없습니다. 그렇게 될 수 있다고 알려진 모양의 패턴은 처음부터 거부합니다. 백그라운드에서 아무것도 실행할 수 없는 환경에서는 정규식을 거부합니다. 프로젝트를 아직 불러오는 중이면 `find_paths`처럼 그래프의 나머지가 들어올 때까지 기다립니다. |
 | 중복 찾기와 병합 | `find_duplicates`, `merge_nodes` | `find_duplicates`는 읽기 전용입니다. 타입팩의 식별 규칙으로 같은 엔터티인 같은 유형의 노드들을 큰 묶음부터 모으고, 링크가 가장 많은 노드를, 묶음의 일부가 이미 병합 중이면 그 병합이 남기는 노드를 남길 노드로 제안합니다. 한 번에 묶음을 최대 25개 돌려주며, 묶음마다 남길 노드를 먼저 해서 최대 5개 노드를 라벨과 링크 수와 함께, 그다음 노드들을 id로 모두 합쳐 최대 21개까지 적습니다. `merge_nodes` 한 번에 합칠 수 있는 만큼입니다. 스테이징된 병합이 이미 가져가는 노드는 빼고 그 수만 세므로, 병합한 뒤 다시 부르면 큰 묶음의 나머지가 나오고, 모든 노드가 병합 중인 묶음은 목록에 나오지 않고 수만 셉니다. `merge_nodes`는 아래 도구들처럼 그래프를 바꿉니다. 한 번에 중복 노드를 최대 20개까지 남길 노드로 합치며, 그래프에 들어간 같은 유형의 노드만 합칩니다(옛 유형의 노드를 새 유형으로 대신하는 경우는 예외). 병렬 워커는 중복을 찾을 수는 있지만 합칠 수는 없으며, 찾은 묶음을 리드 에이전트에게 알리고 리드 에이전트가 합칩니다. ([중복과 병합](#duplicates-and-merging) 참고) |
 | 그래프 변경 | `create_node`, `update_node`, `delete_node`, `create_edge`, `update_edge`, `delete_edge`, 그리고 스테이징한 내용을 다루는 `read_staged`, `drop_staged` | 적용 방식(첫 번째 칩, 또는 Settings의 **Apply the agent's changes automatically**)과, 그 위에 더해지는 **Stop and ask before anything is removed or overwritten** 및 독립 검증. |
-| 설치된 플러그인 실행 | `list_plugins`, `invoke_plugin` | 실행을 시작할 때 승인을 받지 않으며, 플러그인은 평소처럼 네트워크 요청을 보냅니다. 수집한 내용은 에이전트 자신의 변경과 똑같이 처리됩니다. 이 빌드에서 실행할 수 없는 플러그인(예: 브라우저에서의 데스크탑 전용 플러그인)은 시작할 수 없습니다. 대상이 **Hosts nothing may collect from**의 호스트를 가리키거나 `invoke_plugin`이 **Tools ruled out**에 있으면 실행이 거부됩니다. 앱이 플러그인의 코드를 거부하면, 에이전트는 그 턴에서 그 플러그인과, 같은 팩에서 같은 코드를 실행하는 다른 플러그인을 다시 실행하지 않으며, 어느 플러그인이 거부되었는지를 오류가 말하는 이유(코드가 레지스트리의 다이제스트와 맞지 않음, 코드를 확인할 수 없음 등)와 함께 알리도록 안내받습니다. 오류가 코드가 맞지 않았다고 말하지 않는 한 거부를 변조라고 하지 않습니다. |
-| 웹 검색과 페이지 읽기 | `web_search`, `fetch_page` | **Allow web search**, **Search provider**, **Reading a page**([웹 검색과 페이지 읽기](#web-search-and-page-reading) 참고). 제외된 호스트를 가리키는 검색어나 URL은 거부됩니다. |
+| 설치된 플러그인 실행 | `list_plugins`, `invoke_plugin` | 실행을 시작할 때 승인을 받지 않으며, 플러그인은 평소처럼 네트워크 요청을 보냅니다. 수집한 내용은 에이전트 자신의 변경과 똑같이 처리됩니다. 이 빌드에서 실행할 수 없는 플러그인(예: 브라우저에서의 데스크탑 전용 플러그인)은 시작할 수 없습니다. `invoke_plugin`은 같은 턴에서 앞서 만든 `staged_*` 노드도(유효한 식별 필드가 있으면) 대상으로 삼을 수 있으며, 실행마다 자체 앵커를 포함해 독립적으로 스테이징되므로 어떤 순서로 승인하거나 거부해도 끊긴 엣지가 남지 않고 적용 시 동일 노드는 자동 중복 제거됩니다. 대상이 **Hosts nothing may collect from**의 호스트를 가리키거나 `invoke_plugin`이 **Tools ruled out**에 있으면 실행이 거부됩니다. 앱이 플러그인의 코드를 거부하면, 에이전트는 그 턴에서 그 플러그인과, 같은 팩에서 같은 코드를 실행하는 다른 플러그인을 다시 실행하지 않으며, 어느 플러그인이 거부되었는지를 오류가 말하는 이유(코드가 레지스트리의 다이제스트와 맞지 않음, 코드를 확인할 수 없음 등)와 함께 알리도록 안내받습니다. 오류가 코드가 맞지 않았다고 말하지 않는 한 거부를 변조라고 하지 않습니다. |
+| 웹 검색과 페이지 읽기 | `web_search`, `fetch_page` | **Allow web search**, **Search provider**, **Reading a page**([웹 검색과 페이지 읽기](#web-search-and-page-reading) 참고). 제외된 호스트를 가리키는 검색어나 URL은 거부됩니다. 페이지 읽기 요청은 `Referer` 헤더를 보내지 않습니다(`no-referrer`). |
+| 분석가에게 질문하기 | `ask_analyst` | 선택지 버튼과 선택적 자유 입력란이 있는 인라인 질문 배너(백그라운드 대화인 경우 모달)를 띄우고 턴을 그 자리에서 잠시 멈춘 뒤, 응답하거나 닫으면 그대로 이어갑니다. |
 | 여러 단서를 동시에 조사 | `investigate_in_parallel`, 그리고 이 턴의 워커 결과와 반박 검증 판정을 다시 불러오는 `read_findings` | 호출당 워커는 최대 5개, 워커마다 최대 8단계. 읽기·수집 도구는 같지만, 자체적인 병렬 조사, 반박 검증, 계획, 메모리 쓰기는 할 수 없습니다. |
 | 주장하기 전에 반박 검증 | `challenge_claim` | 별도의 모델 호출로, 턴당 최대 8회이며 **Independent review prompt**에 따라 판단합니다. |
 | 계획 유지 | `update_plan`, `prove_goal` | **Plan** 띠에 표시됩니다. |
@@ -218,7 +248,7 @@ AI 에이전트 패널 머리글에는 **AI Agent**, 대화 제목, 사용 중�
 
 ## AI 에이전트 설정 {#ai-agent-settings}
 
-**Settings → AI agent**(Mac에서는 **⌘,**, 그 밖에서는 **Ctrl+,**로 Settings를 엽니다)에는 에이전트의 기본값이 있습니다. 로그인 상태에서는 계정에, 로컬 모드에서는 이 기기에 저장되며, **This device only**로 표시된 항목은 이 브라우저에만 남습니다. 변경은 다음 질문부터 적용됩니다. 대화마다 칩으로 적용 방식과 Commands 설정을 따로 정할 수 있습니다.
+**Settings → AI agent**(Mac에서는 **⌘,**, 그 밖에서는 **Ctrl+,**로 Settings를 엽니다)에는 에이전트의 기본값이 있습니다. 로그인 상태에서는 계정에, 로컬 모드에서는 이 기기에 저장되며, **This device only**로 표시된 항목은 이 브라우저에만 남습니다. 변경은 다음 질문부터 적용됩니다. 대화마다 칩으로 적용 방식, **Commands**, **Effort** 설정을 따로 정할 수 있습니다.
 
 **Provider**와 **Model**은 여기서 읽기 전용으로 표시됩니다. AI 에이전트 패널의 **Setup → Settings**에서 고르며, 이 기기에만 보관됩니다.
 
@@ -226,6 +256,8 @@ AI 에이전트 패널 머리글에는 **AI Agent**, 대화 제목, 사용 중�
 
 | 설정 | 기본값 | 하는 일 |
 | --- | --- | --- |
+| **Planning before a turn** | **Automatic (recommended)** | 턴을 시작하기 전에 계획을 세울지 정합니다: **Automatic (recommended)**, **Every turn**, **Off**. |
+| **Reasoning effort** | **Provider default** | 계정 기본 추론 강도(**Provider default**, 또는 **Off**~**Max**). 대화별로 **Effort** 칩에서 덮어쓸 수 있습니다. 압축·도구 호출 복구 같은 보조 호출은 추론 강도가 **Low**로 제한됩니다. |
 | **Step budget** | 50 (1–200) | 에이전트가 한 턴에서 멈추고 보고하기 전까지 이어 갈 수 있는 단계 수. 병렬 워커와 `challenge_claim`은 이 값의 다섯 배인 별도의 모델 호출 한도를 씁니다. |
 | **Project memory size** | 메모 50개 (10–200) | 프로젝트 메모리가 담을 수 있는 메모 수. 가득 차면 에이전트의 기록이 거부되어, 정리해 달라고 사용자에게 요청해야 합니다. 모든 메모는 턴마다 다시 읽힙니다. |
 | **Compaction threshold** | 70% (30–75%, 5 단위) | 이전 메시지를 요약하는 시점. [대화 압축](#conversation-compaction-token-compression) 참고. |
@@ -268,13 +300,13 @@ AI 에이전트 패널 머리글에는 **AI Agent**, 대화 제목, 사용 중�
 
 ## 대화 압축 (토큰 압축) {#conversation-compaction-token-compression}
 
-긴 AI 대화는 **자동으로** 압축됩니다 — 수동 `/compact` 명령은 없습니다. 대화 히스토리가 모델의 컨텍스트 윈도우를 초과할 것 같으면, Vineyard가 가장 오래된 턴들을 하나의 밀도 높은 요약으로 접어서 에이전트가 프로젝트의 처음부터 끝까지 계속 작업할 수 있게 합니다.
+긴 AI 대화는 **자동으로** 압축되며, 입력창에 `/compact`를 입력하거나 상태 줄의 **컨텍스트 점유율** 버튼(`<pct>% · <limit>`)을 눌러 직접 압축할 수도 있습니다. 대화 히스토리가 모델의 컨텍스트 윈도우를 초과할 것 같으면, Vineyard가 가장 오래된 턴들을 하나의 밀도 높은 요약으로 접어서 에이전트가 프로젝트의 처음부터 끝까지 계속 작업할 수 있게 합니다.
 
 동작 방식:
 
 1. **트리거.** 매 턴이 시작될 때 Vineyard가 요청 크기를 추정해, 지시문·도구·대화를 합친 크기가 **Settings → AI agent → Compaction threshold**에서 정한 모델 컨텍스트 윈도우의 비율(30–75%, 기본값 70%)을 채우게 되면 압축합니다. 턴의 도구 결과와 모델의 답변이 나머지 공간을 써야 하므로, 압축은 윈도우가 가득 차기 **전에** 발생합니다. Vineyard가 모델의 윈도우 크기를 모르면 64,000토큰으로 가정하니, 실제 크기는 **Setup → Settings → Advanced → Context window**에서 설정하세요.
 2. **그대로 유지되는 것.** **가장 최근 4턴**(분석가와 에이전트가 두 번 주고받은 분량)은 항상 원문 그대로 유지되어, 바로 앞의 맥락은 절대 요약되지 않습니다.
-3. **압축되는 것.** 그보다 오래된 대화는 LLM(설정한 것과 같은 모델 — 그래서 요약이 대화와 같은 언어와 문체로 작성됨)에 보내져 최대 200단어의 밀도 높은 사실 요약을 만들라는 지시를 받습니다: 논의된 지표와 엔티티(도메인, IP, 계정, 해시), 각각에 대해 어떤 근거로 확립된 것, 분석가의 결정, 거부된 것과 그 이유, 미해결 질문. 추측은 추가되지 않습니다.
+3. **압축되는 것.** 그보다 오래된 대화는 LLM(Fast-vs-Strong 라우팅에 설정한 **Utility model**, 미설정 시 메인 모델, 추론 강도는 **Low** 이하로 제한)에 보내져 최대 200단어의 밀도 높은 사실 요약을 만들라는 지시를 받습니다: 논의된 지표와 엔티티(도메인, IP, 계정, 해시), 각각에 대해 어떤 근거로 확립된 것, 분석가의 결정, 거부된 것과 그 이유, 미해결 질문. 바이너리 첨부 파일(이미지·PDF)은 요약 모델로 보내지 않고 일반 텍스트 표식(`[attached: name (kind)]`)으로만 전달합니다. 추측은 추가되지 않습니다.
 4. **교체.** 요약은 모델로 보내는 요청 안에서만 `[earlier conversation, summarized]` 프리픽스가 붙은 단일 메시지로 이전 턴들을 대신합니다. 화면에 보이는 대화, 저장된 기록, 내보내기는 모두 그대로 유지됩니다. 압축할 때마다 원래의 이전 턴들을 요약하며, 그 턴들이 바뀌지 않는 동안에는 요약을 재사용합니다.
 5. **실패 시 안전.** 요약 호출이 실패하면 히스토리는 **변경 없이** 그대로 남습니다 — 압축은 조용히 조사의 앞부분을 잃어버리지 않습니다. 대신 공급자 오류를 보게 됩니다.
 

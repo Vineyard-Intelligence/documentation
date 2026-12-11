@@ -17,15 +17,14 @@ Toolbar toggle buttons appear highlighted when on; menu items are checkmarked wh
 
 | Control | Action | Surfaces |
 | --- | --- | --- |
-| **Zoom in** | Zooms the canvas in (1.2×). | Toolbar |
-| **Zoom out** | Zooms the canvas out (0.8×). | Toolbar |
-| **Fit view** | Frames the entire graph so every node is visible. | Toolbar, View |
+| **Fit view** | Frames the entire graph so every node is visible. | Zoom controls, View |
 | **Layout** | Applies one of the built-in layouts (see below). The active layout is checkmarked. | Toolbar, View |
-| **Grid** | Toggles the background alignment grid. | Toolbar, View |
+| **Zoom controls** | Toggles the top-right zoom bar (`-`, zoom percentage / reset to 100%, `+`, and **Fit view**). | Toolbar, View |
 | **Minimap** | Toggles the minimap overview panel (bottom-right). | Toolbar, View |
 | **Legend** | Toggles the node-type legend (bottom-left). | Toolbar, View |
+| **Grid** | Toggles the background alignment grid. | Toolbar, View |
 | **Snapline** | Toggles alignment guides shown while dragging nodes. | Toolbar, View |
-| **Filter** | Hides nodes and edges on the canvas by label, type, evidence grade or missing links (see [Hiding nodes and edges](#hiding)). Highlighted while a hiding rule is set. | Toolbar |
+| **Filter** | Hides nodes and edges on the canvas by label, type, evidence grade or missing edges (see [Hiding nodes and edges](#hiding)). Highlighted while a hiding rule is set. | Toolbar |
 | **Show all hidden** | Clears every hiding rule, so the canvas draws everything again. Unavailable while no hiding rule is set. | View |
 | **Types**, **Properties**, **Tasks**, **Messages** | Shows or hides that panel of the workspace; checkmarked while it is open. There is no **Messages** in [local mode](modes.md), which has no team chat. See [Panels](#panes). | View |
 | **Node table** | Opens or closes the [node table](#node-table) below the canvas; checkmarked while it is open. | View |
@@ -45,10 +44,11 @@ Below the view controls, the toolbar repeats the **Edit** menu's selection actio
 
 | Item | Action |
 | --- | --- |
-| **Project settings…** | Opens the project settings dialog. **General** holds the project's name, **Leave** (collaborators only) and deleting the project (owner only). **Access** holds the project link, the organization the project belongs to, and who can view it, see it in their project lists and edit it; only the project owner or an owner/admin of its organization can change these, and others see them read-only. **People** lists the owner and the collaborators; the project owner or an organization owner/admin can invite collaborators by username (View only / Can edit), change their permission and remove them. An invitee gets access only after accepting the invitation, which appears on their dashboard and Projects page; until then they show as "Invitation pending" and the invite can be cancelled. In local mode the dialog has **General** only. |
+| **Project settings…** | Opens the project settings dialog. **General** holds the project's **Project name** and **Description** (both owner-editable with **Save**), **Leave project** (collaborators only) and deleting the project (owner only). **Access** holds the project link, the organization the project belongs to, and who can view it, see it in their project lists and edit it; only the project owner or an owner/admin of its organization can change these, and others see them read-only. Switching a project to public while [raw plugin results](properties.md#plugin-raw-results) are stored asks first (**Publish this project?**, with **Delete results and publish** or **Publish anyway**). **People** lists the owner and the collaborators; the project owner or an organization owner/admin can invite collaborators by username (View only / Can edit), change their permission and remove them. An invitee gets access only after accepting the invitation, which appears on their dashboard and Projects page; until then they show as "Invitation pending" and the invite can be cancelled. In local mode the dialog has **General** only. |
 | **Export graph (JSON)** | Downloads the current graph as a JSON file (see [Export graph](#export-graph-json)). |
 | **Import graph (JSON)…** | Opens a dialog to load an exported JSON file into the project. Every node is created fresh, so importing the same file twice adds every node again. It reads only Vineyard's own export; STIX 2.1 bundles and MISP events come in through a plugin pack, with a review. Rows the project cannot take are left out, with the reason (see [Import graph](#import-graph-json)). |
 | **Activity log…** | Opens the project's activity log, which you can filter and export (see [Activity log](#activity-log)). |
+| **Delete all plugin results…** | Removes all stored [raw plugin results](properties.md#plugin-raw-results) across the project after confirmation (shows node, call and byte counts; visible fields, nodes and edges stay). Disabled when you cannot edit the graph or no raw results are stored. |
 | **Add from Marketplace…** | Opens the [Marketplace](../marketplace.md) scoped to this project so you can add plugins, Type Packs and Skill Packs. |
 
 If you opened the project only through its public link, **Activity log…** is disabled — it is for project members only — and **Project settings…** shows only the project link; if you are not signed in either, **Add from Marketplace…** is not shown. In local mode **Activity log…** is not shown.
@@ -72,6 +72,7 @@ If you opened the project only through its public link, **Activity log…** is d
 | **Merge selected nodes…** | Opens the merge view on the selected nodes (see [Merging nodes](#merging-nodes)). Unavailable until two or more nodes are selected. |
 | **Copy labels** | Copies the selected nodes' labels, one per line (see [Copying labels](#copying-labels)). |
 | **Copy labels, defanged** | Copies them defanged, so that no address, domain, URL or e-mail in them is a live link. |
+| **Paste indicators…** | Opens the [Paste indicators](#paste-indicators) dialog to extract, refang and stage bulk indicators from text. |
 
 The three 1-hop actions add to the selection, so pressing one again walks one more hop; they are disabled until something is selected. The two copy items are disabled until a node is selected.
 
@@ -118,6 +119,24 @@ Select nodes and press **⌘C** (**Ctrl+C** on Windows and Linux) to copy their 
 
 **Defanged.** **Copy labels, defanged** writes every address, domain, URL and e-mail in the labels so that it is no longer a live link: `hxxps://evil[.]example/a`, `evil[.]example`, `admin[@]evil[.]example`, `203[.]0[.]113[.]7`, and `[:]` for the colons of an IPv6 address. The same goes for one inside a URL, such as a redirect's target: `hxxps://evil[.]example/r?u=hxxps://next[.]example/x`. An address written in a URL's path or query is part of the URL: `https://evil.example/?email=victim@corp.com` is copied as `hxxps://evil[.]example/?email=victim[@]corp[.]com`. A label that is one dotted name is bracketed like a host name whatever its last part is, as long as that part starts with a letter: an internal name such as `dc01.corp` or `nas.lan` (`dc01[.]corp`), and a file name such as `invoice.zip` or `evil.exe` (`evil[.]exe`), but not a number such as `3.14`. Anything else, such as a person's name or a hash, is copied as it is, and a label already written defanged is not changed. The AI agent's indicator extraction reads these spellings back. To have ⌘C always copy defanged, turn on **Settings ▸ Graph ▸ Defang when copying**; it is off by default, because a list pasted into another tool or a block list needs the values as they are.
 
+## Pasting indicators {#paste-indicators}
+
+To add a list of IOCs from a report, alert or log without creating nodes one by one, paste directly onto the canvas (**⌘V** on Mac, **Ctrl+V** on Windows and Linux — outside text fields and dialogs, whenever the clipboard contains text with detectable indicators), choose **Edit ▸ Paste indicators…**, pick **Paste indicators…** in the [command palette](shortcuts.md#command-palette), or click **Paste indicators** on the empty-canvas onboarding card.
+
+The **Paste indicators** dialog runs a local, zero-token extractor (up to 200,000 characters) that finds 15 indicator kinds: IPv4, IPv6, CIDR, domain, URL, email, phone number, MD5, SHA-1, SHA-256, CVE, Bitcoin, Ethereum-format, TRON, and Telegram handles.
+
+- **Automatic refang.** Defanged forms are automatically refanged during extraction — including `hxxp(s)`/`h**p(s)`/`http[s]` schemes, bracketed/parenthesized/mixed dots (`[.]`, `(.)`, `{.}`, `[.)`, `[dot]`), half-bracketed or spaced dots (`evil[.example`, `192 . 168 . 1 . 1`), backslash escapes (`\.`, `\[\.\]`, `\@`, `\/`), and `[@]`/`(at)` — while leaving parenthetical prose, dotfiles and Windows paths untouched. When defanged forms are detected, a **Refang text** button also refangs the pasted text in place.
+- **Strict mapping to installed types.** Each indicator is mapped only to a node type defined by a Type Pack installed in the project:
+    - Indicators already in the graph are badged **In graph** (unchecked and disabled).
+    - Mapped indicators start checked (**Ready**); you can still override any row's type inline.
+    - Indicators with no matching installed type start unchecked (**Needs type**) with a highlighted **Select type…** picker grouped by installed Type Pack; picking a type checks the row automatically.
+- **Review before adding.** Filter the list with **All**, **Ready** and **Needs type**, adjust checkboxes (**Select all** / **None**), then press **Review & add N**. Selected indicators are staged under **Pasted IOCs** and opened in the [Review dialog](running-plugins.md#reviewing-a-runs-changes) before anything is written to the graph.
+
+<figure class="vy-shot" markdown="span">
+  ![Paste indicators dialog](../assets/guide/paste-indicators.webp){ width="800" loading=lazy }
+  <figcaption>Paste indicators: defanged IOCs refanged automatically, duplicates marked In graph, installed types pre-mapped, and unmapped indicators highlighted with an inline type picker.</figcaption>
+</figure>
+
 ## Layouts
 
 Applying a layout re-computes node positions and then fits the view.
@@ -147,6 +166,10 @@ Applying a layout re-computes node positions and then fits the view.
   ![Legend and minimap](../assets/guide/canvas-overlays.webp){ width="800" loading=lazy }
   <figcaption>The legend (bottom-left) lists the types in the graph with counts and the evidence grades; the minimap (bottom-right) marks the current view.</figcaption>
 </figure>
+
+### Zoom controls
+
+A compact bar docked at the top-right corner of the canvas with **Zoom out** (`-`), the current zoom percentage (click to reset to 100%, or press **0**), **Zoom in** (`+`), and **Fit view** (**F**). Toggle it from the top of the toolbar, **View ▸ Zoom controls**, or **Settings ▸ Graph ▸ Overlays**.
 
 ### Grid
 
@@ -181,7 +204,7 @@ individually clickable.
 On a large graph, much of what is drawn has nothing to do with the question you are working on. **Filter** on the toolbar takes it off the canvas without changing the project:
 
 - **Label contains…** hides the nodes whose label contains the text, matched as the [graph search](#search) matches: case is ignored, and `AS64496` also matches a label that is exactly 64496. With **Show only matches**, every node whose label does not match is hidden instead. The canvas follows the text when you pause typing or press Enter, not at every keystroke, and **×** clears it at once. Korean is followed once the syllable being typed has its vowel, and text typed with another input method once you confirm it.
-- **Hide nodes with no visible links** hides every node that no shown edge touches, once the other rules have run, so a node linked only by edges of a hidden grade is hidden too. An edge from a node to itself counts as a link.
+- **Hide nodes with no visible edges** hides every node that no shown edge touches, once the other rules have run, so a node linked only by edges of a hidden grade is hidden too. An edge from a node to itself counts as an edge.
 - **Types**: untick a type to hide its nodes. Nodes stored under another name for the same type, such as its name without the category, are hidden with it. Each type shows how many nodes of it the project has, shown or hidden. A hidden type with no node in the project, such as one hidden from the Types panel or one whose last node was deleted, stays listed with a count of 0.
 - **Evidence**: untick a grade to hide the edges with that grade.
 
@@ -237,13 +260,13 @@ Node positions, the zoom, the hiding rules and the panel layout all start over w
 
 ### Columns
 
-**Type**, **Label**, **Fields** (the node's other values), **Links** (the number of edges touching the node; 0 means it is isolated), **Added** and **Updated**. The label is the one the canvas shows.
+**Type**, **Label**, **Fields** (the node's other values), **Edges** (the number of edges touching the node; 0 means it is isolated), **Added** and **Updated**. The label is the one the canvas shows.
 
 When one type is picked in the type filter, **Fields** is replaced by a column per field of that type: the fields its Type Pack declares first, in the pack's order, then any other fields the nodes carry, most common first. A field no node fills gets no column, nor does the field the label already shows. Up to 12 field columns are shown; the line above the table says how many more there are, and the keyword filter still searches them.
 
 ### Sorting
 
-Click a column header to sort by it, click again to reverse, and a third time to stop sorting by it. **Type**, **Label** and the field columns start from A (or the smallest number); **Links**, **Added** and **Updated** start with the largest or newest. Shift-click another header to sort by it as well, after the first: rows the first column leaves equal or empty are ordered by the next. Text sorts as numbers where it has digits, so `10.0.0.9` comes before `10.0.0.10`; empty values go last whichever way a column is sorted.
+Click a column header to sort by it, click again to reverse, and a third time to stop sorting by it. **Type**, **Label** and the field columns start from A (or the smallest number); **Edges**, **Added** and **Updated** start with the largest or newest. Shift-click another header to sort by it as well, after the first: rows the first column leaves equal or empty are ordered by the next. Text sorts as numbers where it has digits, so `10.0.0.9` comes before `10.0.0.10`; empty values go last whichever way a column is sorted.
 
 ### Filters
 
@@ -271,6 +294,7 @@ The checkboxes are the canvas selection: a box is ticked exactly when its node i
 - Click a row to select only that node and center it on the canvas, as **Enter** does on it. **⌘-click** (Mac) or **Ctrl-click** adds or removes the row, and **Shift-click** adds the rows from the last one clicked.
 - To copy a value without changing the selection, drag across its text: a click that ends with text selected leaves the selection as it is. A double-click selects the row with its first click, as a plain click does.
 - **Select N on canvas** makes exactly the rows shown, on every page, the selection. **Run plugins**, **Delete (N)**, **Connect to…** and the AI agent then act on them.
+- **Zoom to node** (toggle beside **Select N on canvas**, remembered on this device) zooms in to the node (up to actual size) whenever you open a row, in addition to centering it. When jumping to 1–3 nodes from outside the canvas (the node table, command palette, activity log, a related property value, or the AI agent's `select_node`), the canvas draws an expanding ripple ring around each target node so you can spot it immediately; turn off animations under **Settings ▸ General ▸ Motion ▸ Reduce motion** (**This device only**).
 - A node the canvas [hides](#hiding) has a crossed-out eye instead of a box, since a hidden node cannot be selected. The header box, Shift ranges and **Select N on canvas** leave it out. Click its row to show it on the canvas and select it.
 
 The table only changes the selection, so a participant who can only view the project can use it too.

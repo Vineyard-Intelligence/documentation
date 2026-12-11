@@ -112,22 +112,9 @@ packs it pulls in) and installs when you press **Install**.
 Installs belong to a **project**, not your account — every collaborator on the project gets the
 same vocabulary and tools. Only the project owner can change the installed set.
 
-To add several packs at once, tick their cards (or **Select all**) and choose **Install N
-selected**; one dialog shows everything that will be added. Installs are pinned to the version you
-installed. When the catalog has a newer one, the card shows **Update** and the detail drawer
-**Update available**. Either opens the same approval dialog as an install: permissions the new
-version adds are marked **New**, and packs it now needs are listed under **Also installs**. A Type
-Pack update that removes types lists them, with how many of the project's nodes use each, and the
-installed plugin packs that still take or make them, with the version to update each to. The update
-does not convert those nodes, so they stay with a type no installed pack defines. While any node may
-use the removed types, or an installed plugin still makes one, the button reads **Update anyway**.
-A plugin pack update whose plugins stop taking a node type says how many of the project's nodes are
-of it, because the run panel then no longer offers those plugins on them. Nothing changes until you
-confirm. To uninstall, open the pack and click **Installed — click to remove**; if nodes in the
-project still use a Type Pack's types, you are shown how many first and can **Remove anyway**. A
-pack the registry has retired is badged **Deprecated** (still installable; hover the badge for the
-reason) or **Withdrawn** (cannot be installed, and listed only in a project that has it, so you can
-remove it).
+To add several packs from verified authors at once, tick their cards (or **Select all verified**) and choose **Install N selected**; one dialog shows everything that will be added. Packs by unverified authors — and verified packs that pull in an unverified dependency — have no batch checkbox and are excluded from **Select all verified**, so each goes through its own **Install** approval dialog.
+
+Installs are pinned to the version you installed. When the catalog has a newer one, the card shows **Update** and the detail drawer **Update available**; when several packs have updates, **Update all** opens a batch update dialog. That dialog splits the updates into **Update together** (pre-ticked: verified authors, no new permissions, and nothing removed from what the project holds) and **Review separately** (each with its reason — such as an unverified author or dependency, a changed author name, new permissions, removed node types, dropped input types, a missing/withdrawn dependency, or a version comparison failure — and a **Review** button that opens its individual approval dialog). Either an individual **Update** or **Review** opens the same approval dialog as an install: permissions the new version adds are marked **New**, and packs it now needs are listed under **Also installs**. A Type Pack update that removes types lists them, with how many of the project's nodes use each, and the installed plugin packs that still take or make them, with the version to update each to. The update does not convert those nodes, so they stay with a type no installed pack defines. While any node may use the removed types, or an installed plugin still makes one, the button reads **Update anyway**. A plugin pack update whose plugins stop taking a node type says how many of the project's nodes are of it, because the run panel then no longer offers those plugins on them. Nothing changes until you confirm. To uninstall, open the pack and click **Installed — click to remove**; if nodes in the project still use a Type Pack's types, you are shown how many first and can **Remove anyway**. A pack the registry has retired is badged **Deprecated** (still installable; hover the badge for the reason) or **Withdrawn** (cannot be installed, and listed only in a project that has it, so you can remove it).
 
 ## Next / See also
 

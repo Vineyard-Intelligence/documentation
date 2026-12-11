@@ -38,8 +38,9 @@ Type Pack은 **엔티티(노드) 유형**을 선언합니다. 엣지에는 유�
 유형을 숨기거나 다시 보이게 하려면 캔버스의 범례나 **Filter**를 씁니다([노드와 엣지 숨기기](canvas.md#숨기기) 참조).
 위쪽의 **Search types…** 상자는 유형 이름, 카테고리,
 설명, 팩 이름으로 목록을 거릅니다. 패널이 이 상자를 담기에 너무 좁으면 유형 아이콘만
-표시됩니다. 설치된 Type Pack이 없으면 패널이 그렇게 알려 주고 **Browse the marketplace**
-버튼을 제공합니다. 로그인하지 않고 공유된 프로젝트를 보는 방문자에게는 이 버튼이 표시되지 않습니다.
+표시됩니다. 설치된 Type Pack이 없으면 패널에 *No node types — Install a type pack to add nodes
+here.*라고 표시되며, 빈 캔버스의 온보딩 카드나 **Project → Add from Marketplace…**에서
+마켓플레이스를 열 수 있습니다.
 
 <figure class="vy-shot" markdown="span">
   ![ip_address 툴팁이 열린 Types 패널](../assets/guide/types-panel.webp){ width="410" loading=lazy }

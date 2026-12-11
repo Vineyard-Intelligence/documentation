@@ -69,7 +69,7 @@ Every `ctx.net.fetch` is checked on the host against the manifest's declared `ne
 | A configured address must be **usable** | it is a URL setting the same plugin declares, set by the analyst, with a scheme the entry allows (https by default) and no user name, password, query or fragment. It is not the Vineyard backend's origin, and in the web app it is not an `http` address off `localhost`, which the browser would block from the https page. Until then the entry grants nothing, and the refusal names the setting. The plugin cannot write its own settings |
 | A URL on the **Vineyard backend's origin** is refused | whatever the manifest declares or the analyst configures, and on any path of that origin. Graph writes reach the backend only through [staging](#graph-writes-are-staged-not-applied). A redirect to that origin or a `ctx.net.probe` of it is not refused, and carries none of the analyst's credentials |
 
-Requests are sent without the analyst's cookies, and cancelling the run aborts anything still in flight. Headers you set, including `Authorization`, reach the endpoint as written.
+Requests are sent without the analyst's cookies and without a `Referer` header (`no-referrer`), and cancelling the run aborts anything still in flight. Headers you set, including `Authorization`, reach the endpoint as written.
 
 A `sandbox-js` plugin may declare several `network` endpoints; each is checked this way. The schema's one-entry `proxy_endpoint` rule belongs to the deferred `web-proxy` runtime and is not enforced (see [scopes](../reference/scopes.md) and [plugin manifest](plugin-manifest.md)).
 
@@ -85,7 +85,7 @@ Judging a response takes one from the network, so a plugin's requests to an endp
 
 This limits what a plugin can read, not what it can send: a request may already have reached the server by the time its response is judged. Behind a proxy the app sees the proxy's address and not the target's, so names are not judged there. IPv6 unique-local addresses (`fc00::/7`) do not count for a name, because some proxy tools answer every name from that range.
 
-`ctx.net.probe` (the `web_probe` scope) exists only on desktop: an anonymous cross-origin request made by the desktop app itself, for reading sites that decline CORS. It follows no redirects and is capped in size and time. In the web build `ctx.net.probe` is absent, so the plugin must fall back.
+`ctx.net.probe` (the `web_probe` scope) exists only on desktop: an anonymous cross-origin request made by the desktop app itself, for reading sites that decline CORS. It follows no redirects, blocks loopback and private-network targets, and is capped in size and time. In the web build `ctx.net.probe` is absent, so the plugin must fall back.
 
 ## Secret handling
 

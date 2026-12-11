@@ -79,10 +79,10 @@ layout again is what the key does.
 ## How shortcuts behave
 
 - A key on its own, such as **?**, works only when you are not typing in a field; in a field it types
-  the character. The AI agent's message box locks while the agent works, so the keys you go on typing
-  after sending a question are still typing: while the box stays locked they run no shortcut, however
-  long you wait, until you click somewhere or move with **Tab**. **Esc** and the shortcuts with ⌘ or
-  Ctrl still work.
+  the character. While the AI agent is running, its message box stays open for mid-turn steering
+  unless a review is pending; while the box is locked by a pending review, keys you go on typing
+  still run no shortcut until you click somewhere or move with **Tab**. **Esc** and the shortcuts
+  with ⌘ or Ctrl still work.
 - When the agent is done, the caret goes back into its message box, unless you have clicked
   somewhere else in the meantime.
 - In a field, besides the field's own keys, only **Esc**, **⌘K** (**Ctrl+K**), **⌘G** (**Ctrl+G**)
@@ -100,7 +100,9 @@ layout again is what the key does.
   [Right-click menus](canvas.md#right-click-menus) gives the order.
 - **⌘C** (**Ctrl+C**) copies the selected nodes' labels only while you are not typing in a field,
   no text on the page is selected and no dialog is open; otherwise it copies what it always does.
-  See [Copying labels](canvas.md#copying-labels).
+  See [Copying labels](canvas.md#copying-labels). **⌘V** (**Ctrl+V**) on the canvas (outside text
+  fields and dialogs, when the clipboard holds text with detectable indicators) opens
+  [Paste indicators](canvas.md#paste-indicators).
 - With a Korean input source, the keys still work by their place on the keyboard: the key that types
   ㄹ is **F**, and **G** then **A** is the key that types ㅎ, then the one that types ㅁ.
 - A symbol key is the character it types, wherever your layout puts it. On German, French, Spanish,
@@ -332,7 +334,7 @@ is the app's and the same in a browser (see [The desktop app](desktop.md#menus) 
 | --- | --- | --- |
 | ⌥⌘, | | Opens Desktop Settings (Mac only; on Windows and Linux use **File → Desktop Settings…**). |
 | ⌘Z, ⇧⌘Z | Ctrl+Z; Ctrl+Y (Windows), Ctrl+Shift+Z (Linux) | Undo, Redo in a text field. |
-| ⌘X, ⌘C, ⌘V, ⌘A | Ctrl+X, Ctrl+C, Ctrl+V, Ctrl+A | Cut, Copy, Paste, Select All in a text field. Where the canvas has the keys, Select All and Copy do what the keys do there: select every node, copy the selected nodes' labels. |
+| ⌘X, ⌘C, ⌘V, ⌘A | Ctrl+X, Ctrl+C, Ctrl+V, Ctrl+A | Cut, Copy, Paste, Select All in a text field. Where the canvas has the keys, Select All selects every node, Copy copies the selected nodes' labels, and Paste opens Paste indicators when the clipboard holds detectable indicators. |
 | ⌘0, ⌘+, ⌘- | Ctrl+0, Ctrl++, Ctrl+- | Window zoom: actual size, in, out. |
 | ⌃⌘F | F11 | Full screen. |
 | ⌘M | Ctrl+M | Minimize. |

@@ -45,10 +45,10 @@ Properties 패널(7)은 [별도 페이지](properties.md)에서 설명합니다.
 
 <figure class="vy-shot" markdown="span">
   ![프로젝트 작업 화면](../assets/guide/workspace.webp){ width="800" loading=lazy }
-  <figcaption>프로젝트 작업 화면: 1 메뉴 바, 2 Types, 3 캔버스 툴바, 4 엔티티 검색, 5 미니맵, 6 Messages, 7 Properties, 8 Tasks.</figcaption>
+  <figcaption>프로젝트 작업 화면: 1 메뉴 바, 2 Types, 3 캔버스 툴바, 4 줌 컨트롤, 5 미니맵, 6 Messages, 7 Properties, 8 Tasks.</figcaption>
 </figure>
 
-새 프로젝트에는 아직 **엔티티 유형이 없습니다**. 그것을 해결하는 것이 Type Pack입니다.
+새 프로젝트에는 아직 **엔티티 유형이 없으므로**, 빈 캔버스에 **Set up this project** 온보딩 카드가 나타나 **Open Marketplace**로 바로 안내합니다. 팩을 설치하면 카드가 **Start your investigation**으로 바뀌며, **Types** 패널로 직접 노드 추가(**Add a node manually**), 텍스트에서 IOC 일괄 추출(**Paste indicators**), AI 에이전트로 시작(**Start with AI Agent**) 중 원하는 방식으로 바로 조사를 시작할 수 있습니다. 카드는 언제든 닫을 수 있으며, 첫 노드가 추가되면 자동으로 사라집니다.
 
 ## 4. 마켓플레이스 열기
 

@@ -42,8 +42,9 @@ dimmed here; hide or show a type from the canvas legend or **Filter** (see
 [Hiding nodes and edges](canvas.md#hiding)).
 The **Search types…** box at the top
 filters the list by type name, category, description or pack name; a panel too narrow for it
-shows only the type icons. With no Type Pack installed, the panel says so and offers **Browse the
-marketplace**, except to a visitor reading a shared project without signing in.
+shows only the type icons. With no Type Pack installed, the panel shows *No node types — Install a
+type pack to add nodes here.*, while the empty-canvas onboarding card (or **Project → Add from
+Marketplace…**) takes you to the Marketplace.
 
 <figure class="vy-shot" markdown="span">
   ![Types panel with the ip_address tooltip](../assets/guide/types-panel.webp){ width="410" loading=lazy }

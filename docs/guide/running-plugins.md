@@ -73,13 +73,15 @@ field is empty, the cursor goes to that field instead of **Run**. When the panel
 with other plugins ticked, they stay ticked and **Run** does not take the focus, so **Enter** never
 runs a plugin you did not choose here.
 
-## The pre-run form
+## The pre-run form {#the-pre-run-form}
 
 When you tick a plugin that takes input, its fields appear under it in the Run plugins panel —
 text, number, switch, dropdown, or a file drop zone. Required fields are marked * and **Run** stays
 disabled until they are filled. **Esc** in a dropdown's open list closes only the list, so the plugins
 you ticked and what you filled in stay; the next Esc closes the panel. The nodes a plugin runs on come from the panel's scope, not from
-these fields. File inputs accept at most 25 MB per file, 50 files and 250 MB per run.
+these fields. File inputs accept at most 25 MB per file, 50 files and 250 MB per run. For plugins
+that retain raw API responses, **Keep raw results** lets you choose **Latest** (default) or **Off**
+for that plugin (see [Plugin raw results](properties.md#plugin-raw-results)).
 
 Plugins that need stored settings (for example an API key or gateway URL) show a collapsible
 **Settings (x/y set)** block. These values are saved as you type and reused on later runs. Plugins
@@ -117,7 +119,9 @@ the run ends you get a toast ("N change(s) staged — review to apply") and a **
 on its Tasks row. Click the row to open the Review dialog, untick anything you do not want, then
 press **Apply (N)** (or **⌘Enter** / **Ctrl+Enter**) — or **Discard all**. **/** jumps to **Filter by keyword**. Nothing is written to the project until you apply; while the
 Review dialog is open, the changes are only previewed on the canvas. A run that stages nothing ends
-with a toast showing its summary (or "No changes"). A change that would leave an edge as it is, with
+with a toast showing its summary (or "No changes"); if a run stages only
+[raw plugin results](properties.md#plugin-raw-results) with zero graph changes, the raw results are
+written directly without opening the Review dialog. A change that would leave an edge as it is, with
 its label and the fields it already stores, is not staged, so running a plugin again over the same
 data does not list those edges again.
 

@@ -440,9 +440,19 @@ as notes or tags, without waiting for a new version of the Type Pack. The grid l
   the JSON view can still remove a field.
 - In a panel marked *View only*, **+ Field** is not shown and no field can be removed.
 
+## Plugin raw results {#plugin-raw-results}
+
+When a plugin retains the raw API response it received for a node (via `ctx.retain` or `ctx.retainExcerpt`), Vineyard stores only the **latest successful (HTTP 2xx, non-binary) response per call name** in a hidden, read-only slot (`__plugin_results`) outside the node's visible fields. It never stores request URLs, request headers, or response headers other than `content_type`.
+
+- **Where to find them.** In the **Table** view, below **+ Field**, **Plugin raw results** (*read-only, as received*) groups stored calls by plugin with each plugin's total size. The section is hidden when a node has no raw results or other hidden fields.
+- **On-demand viewing and finding.** Collapsed rows show only metadata from the node's summary (call name, relative time with UTC tooltip, plugin version, HTTP status, `excerpt` badge if cut via JSON Pointer, stored byte size, and an amber `truncated` badge if cut at 512 KiB). Clicking a row fetches that node's hidden payload on demand and opens a compact, searchable JSON tree (**Find** filters the tree to matching keys/values; click a key to copy its path or a value to copy it).
+- **Copying, saving and deleting.** Expanding a row shows a **⋯** menu with **Copy JSON**, **Save JSON** (downloads `node-<id>-<plugin>-<op>.json`), and — when you can edit the project — **Delete this result**. Each plugin group's **⋯** menu offers **Delete all results of \<plugin\>**, and **Project ▸ Delete all plugin results…** clears raw results across the whole project while leaving visible fields, nodes and edges intact.
+- **Public projects.** Raw plugin results are readable by anyone who can read the node — including anonymous viewers opening a public project link (without delete controls). Switching a project with stored raw results to public asks first (**Publish this project?**), offering **Delete results and publish** or **Publish anyway**.
+- **Per-plugin setting.** You can turn raw result retention between **Latest** (default) and **Off** per plugin in the [Run plugins](running-plugins.md#the-pre-run-form) panel (**Keep raw results**).
+
 ## Document and JSON views {#document-and-json-views}
 
-Under a node's name, **Table**, **Document** and **JSON** change how the panel shows it. The choice
+Under a node's name, **Table**, **Document** and **JSON** change how the panel shows it (collapsing to icons when the panel is narrow). The choice
 is remembered on this device. **Table** is [the grid](#the-grid). **Enter** or **F2** on the canvas,
 and **G** then **P**, open a field from **Document** or **JSON** too: the panel switches to
 **Table** for it, and the view remembered on this device stays the one you chose.
@@ -461,18 +471,21 @@ and **G** then **P**, open a field from **Document** or **JSON** too: the panel 
   are shown: the activity log is for project members. If the activity log cannot be read, the page
   says so and offers **Try again**, and the last writer seen since the tab opened is shown under
   *In this session*.
-- **Links** lists the node's outgoing and incoming links grouped by label, with how many carry each
+- **Edges** lists the node's outgoing and incoming edges grouped by label, with how many carry each
   evidence grade. Click a node in the list to select it and centre it on the canvas.
 - **Copy as Markdown** copies the page for a report. Every value, and every name that comes from
-  the data (the title, field names, link labels, account names), is written as code, so nothing in
+  the data (the title, field names, edge labels, account names), is written as code, so nothing in
   it turns into a link, an image or formatting where you paste it, and line breaks are kept. Times
   are in UTC, without "3h ago". Copied before **Who created and changed it** has answered, the
   Markdown says the names were not read from the activity log.
 
-**JSON** shows the node's whole data as indented JSON; **Tree** folds it, finds in it and copies a
-key's path (`whois.events[0]`). **Edit** opens the data in the JSON editor, where a field can be
-changed, added or removed. A node that holds a WHOIS or RDAP record is often close to 8,000
-characters: the editor is highlighted or plain from its size when it opens, as for a
+**JSON** shows the node's visible data as indented JSON (**Raw** by default, excluding hidden `_`
+fields such as [Plugin raw results](#plugin-raw-results)). Switch to **Tree** to fold/unfold keys,
+filter the tree with **Find** (showing only matching entries and their ancestor containers, with
+matched substrings highlighted), click a key to copy its path (`whois.events[0]`) or click a value
+to copy it. **Copy JSON** copies the visible JSON, and **Edit** opens the data in the JSON editor,
+where a field can be changed, added or removed. A node that holds a WHOIS or RDAP record is often
+close to 8,000 characters: the editor is highlighted or plain from its size when it opens, as for a
 [JSON value](#json-values), so deleting or pasting a raw record does not cost you the caret or undo.
 
 - Saving writes only the fields you changed, added or removed. A field you left as it was keeps
@@ -499,9 +512,9 @@ characters: the editor is highlighted or plain from its size when it opens, as f
   same way.
 - In a panel marked *View only*, **Edit** is disabled.
 
-## A link {#a-link}
+## An edge {#a-link}
 
-Click a link (an edge) on the canvas to show it in the panel. The top says what the link is and how
+Click an edge (a link) on the canvas to show it in the panel. The top says what the edge is and how
 far to trust it:
 
 - Its two ends, `from → to`, by their names, and its **ID**.

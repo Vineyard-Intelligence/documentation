@@ -31,10 +31,10 @@ The canvas is your working surface — a node/edge graph you can pan, zoom, and 
 
 <figure class="vy-shot" markdown="span">
   ![Project workspace](../assets/guide/workspace.webp){ width="800" loading=lazy }
-  <figcaption>The project workspace: 1 menu bar, 2 Types, 3 canvas toolbar, 4 entity search, 5 minimap, 6 Messages, 7 Properties, 8 Tasks.</figcaption>
+  <figcaption>The project workspace: 1 menu bar, 2 Types, 3 canvas toolbar, 4 zoom controls, 5 minimap, 6 Messages, 7 Properties, 8 Tasks.</figcaption>
 </figure>
 
-A brand-new project has **no entity types** yet. That's what a Type Pack fixes.
+A brand-new project has **no entity types** yet, so the empty canvas shows a **Set up this project** onboarding card that leads you straight to **Open Marketplace** (and once packs are installed, switches to **Start your investigation** with three ways to begin: **Add a node manually** via the **Types** panel, **Paste indicators** to bulk-extract IOCs, or **Start with AI Agent**). You can dismiss the card at any time, and it disappears automatically once the first node is added.
 
 ## 4. Open the Marketplace
 

@@ -110,7 +110,7 @@ ctx.graph?.deleteEdges?(ids: string[]): Promise<{ deleted: number }>
 
 `updateEdge`는 `edge:create`로 게이트됩니다(`edge:update` 스코프는 현재 아무것도 부여하지 않음). `label`을 생략하면 문구와 그 등급이 그대로 유지됩니다. `EdgeDraft`/`updateEdge`는 엣지에 병합되는 선택적 `data` 객체를 받으며, `confidence`, `confidence_source`, `label_source`, `corroborated_by`는 호스트 소유이므로 거부됩니다. 순서가 있는 노드 쌍마다 엣지는 하나이므로, 이미 연결된 쌍에 대한 `createEdge`는 엣지를 추가하는 대신 그 엣지의 레이블 변경을 제안합니다. 아무것도 바꾸지 않을 호출은 아무것도 스테이징하지 않습니다. 새 문구가 없고, `data`의 모든 키를 엣지가 이미 같은 값으로 갖고 있으면 그렇습니다. 이때 `null`은 엣지에 없는 키와 같게 봅니다. 예외는 엣지를 그린 작성자가 아닌 다른 작성자가 같은 문구로 부른 `createEdge`입니다. 그 작성자는 함께 보낸 `data`와 같은 변경 안에서 `corroborated_by`에 한 번 기록됩니다. 그러므로 플러그인은 실행할 때마다 요약 전체를 써도 되고, 검토 목록에는 요약이 바뀐 엣지만 나옵니다. 분석가는 엣지의 `data`를 적용 전에는 Review 대화상자에서, 적용 후에는 엣지의 Properties 패널 **Recorded with this link** 아래에서 읽기 전용으로 봅니다. 그러므로 소스가 링크를 어디서 언제 관측했는지(`source`, `first_seen`, `last_seen` 등)는 여기에 담습니다.
 
-`get`, `list`, `neighbors`로 읽어 온 노드와 `createNode`가 돌려준 노드에는 `data`의 사본이 담기며, 안에 든 목록과 객체도 사본입니다. 그래서 바꿔도 프로젝트에도, 실행이 스테이징한 것에도 아무 영향이 없습니다. 쓰려면 `updateNode`를 쓰세요.
+`get`, `list`, `neighbors`로 읽어 온 노드와 `createNode`가 돌려준 노드에는 보이는 `data`의 사본이 담기며(`_`로 시작하는 숨김 키는 여기로 전달되지 않음), 안에 든 목록과 객체도 사본입니다. 그래서 바꿔도 프로젝트에도, 실행이 스테이징한 것에도 아무 영향이 없습니다. 쓰려면 `updateNode`를 쓰세요. 이 플러그인이 해당 노드에 이전에 원본 결과를 보관했다면 `node.hidden`에 자신의 `__plugin_results` 슬롯 요약이 담깁니다(비어 있으면 생략).
 
 `edges`와 `neighbors`로 읽어 온 엣지에는 `id`, `from_node_id`, `to_node_id`, `label`과 함께 프로젝트가 가진 그대로의 `data`가 담깁니다. 작성자들이 기록한 값과 `confidence`, `confidence_source`, `label_source`, `corroborated_by` 같은 호스트 자신의 키입니다. `data`는 사본이므로 바꿔도 프로젝트에는 아무 영향이 없습니다. 쓰려면 `updateEdge`를 쓰세요. 데이터가 없는 엣지는 `data` 없이 오고, 앱의 이전 버전에서는 모든 엣지가 그렇게 오므로, `data`가 없으면 키가 없다는 뜻이 아니라 알 수 없다는 뜻으로 읽으세요. `updateEdge`는 보낸 최상위 키를 통째로 바꿉니다. 최근 행 목록처럼 엣지가 가진 목록에 더하려면 읽은 값과 합친 결과를 보내세요.
 
@@ -118,7 +118,7 @@ ctx.graph?.deleteEdges?(ids: string[]): Promise<{ deleted: number }>
 
 #### `net` (network 스코프) {#net-network-scope}
 
-[`network`](../reference/scopes.md#network)나 [`network_configurable`](../reference/scopes.md#network_configurable) 스코프가 선언된 경우에만 존재합니다(또는 데스크톱 앱에서 `web_probe`만 있으면 `probe`만 존재). `fetch`는 `manifest.scopes.network` 엔드포인트, 분석가가 `network_configurable`에 정한 주소, 그리고 그 선언된 `methods`로 제한됩니다. 분석가가 주소를 정하지 않은 동안 그 주소로 보내는 요청은 해당 설정의 이름을 담은 `Error`로 거부됩니다. 요청은 쿠키 없이 전송되고, `Authorization`을 포함한 요청 헤더를 그대로 전달합니다. 헤더나 본문이 하나라도 있는 요청은 리다이렉트를 따라가지 않으며, 3xx 응답을 받으면 메시지가 `redirect not followed`로 시작하는 `Error`로 거부됩니다. 헤더도 본문도 없는 요청은 브라우저처럼 리다이렉트를 따라갑니다. 6개의 참조 플러그인은 네트워크를 **전혀** 사용하지 않습니다.
+[`network`](../reference/scopes.md#network)나 [`network_configurable`](../reference/scopes.md#network_configurable) 스코프가 선언된 경우에만 존재합니다(또는 데스크톱 앱에서 `web_probe`만 있으면 `probe`만 존재). `fetch`는 `manifest.scopes.network` 엔드포인트, 분석가가 `network_configurable`에 정한 주소, 그리고 그 선언된 `methods`로 제한됩니다. 분석가가 주소를 정하지 않은 동안 그 주소로 보내는 요청은 해당 설정의 이름을 담은 `Error`로 거부됩니다. 요청은 쿠키 없이 `referrerPolicy: "no-referrer"`로 전송되고, `Authorization`을 포함한 요청 헤더를 그대로 전달합니다. `SafeResponse.headers`에는 런타임이 노출하는 모든 응답 헤더가 필터링 없이 담깁니다. 헤더나 본문이 하나라도 있는 요청은 리다이렉트를 따라가지 않으며, 3xx 응답을 받으면 메시지가 `redirect not followed`로 시작하는 `Error`로 거부됩니다. 헤더도 본문도 없는 요청은 브라우저처럼 리다이렉트를 따라갑니다. 6개의 참조 플러그인은 네트워크를 **전혀** 사용하지 않습니다.
 
 ```ts
 ctx.net?.fetch?(input: string, init?: SafeRequestInit): Promise<SafeResponse>
@@ -169,6 +169,33 @@ ctx.config?: Readonly<Record<string, string | number | boolean>>
 !!! note "`publish` 스코프는 존재하지 않습니다"
     플러그인은 프로젝트 채팅/피드에 게시할 수 없습니다 — `ctx.message`는 존재하지 않습니다. `publish`는 스코프 스키마에 없으며, 앱은 이를 무시하고 아무 권한도 주지 않으므로 제거하세요. 찾아낸 결과는 대신 그래프에 기록하세요.
 
+### 원본 API 결과 보관 {#retain}
+
+외부 API를 호출하는 플러그인은 최근 성공한 원본 응답을 노드의 읽기 전용 숨김 필드(`__plugin_results`)로 첨부할 수 있으며, 분석가는 [Properties → Table → Plugin raw results](../guide/properties.md#plugin-raw-results)에서 이를 확인합니다:
+
+```ts
+ctx.retain?(
+  nodeId: string,
+  op: string,
+  response: SafeResponse | SafeProbeResponse | RetainInput,
+  opts?: RetainOptions,
+): Promise<RetainResult>
+
+ctx.retainExcerpt?(
+  nodeId: string,
+  op: string,
+  response: SafeResponse | SafeProbeResponse | RetainInput,
+  pointers: string | string[],
+  opts?: RetainOptions,
+): Promise<RetainResult>
+```
+
+- **기능 존재 여부 확인 필수.** 두 메서드는 선택적입니다 — 구버전 앱이나 분석가가 해당 플러그인의 **Keep raw results**를 `Off`로 끈 경우 존재하지 않습니다. 호출 전에 `typeof ctx.retain === "function"`(또는 `typeof ctx.retainExcerpt === "function"`)을 확인하세요.
+- **`(플러그인, op)`당 최신 성공 응답 1건만 유지.** `op`는 `/^[a-z][a-z0-9_]{0,63}$/` 형식의 소문자 호출 이름입니다. HTTP 2xx 텍스트/JSON 응답만 저장되며(바이너리 `bodyEncoding: "base64"`와 비-2xx 응답은 거부), 새 호출은 이전 항목을 덮어씁니다. `RetainOptions.history`는 하위 호환성 때문에 받기만 하고 무시됩니다.
+- **다중 노드 응답 발췌.** 검색 페이지처럼 응답 하나가 여러 노드를 담을 때는 `retainExcerpt`에 하나 이상의 JSON Pointer(`"/matches/3"`)를 넘겨 호스트가 해당 발췌본만 잘라 저장하고 포인터를 기록하게 하세요.
+- **호스트가 채우는 메타데이터와 프라이버시.** 호스트는 시각, 플러그인 버전, 팩 참조, HTTP 상태, `content_type`, 잘림·정제 플래그, 호출 `params`, 그리고 발췌 시 JSON Pointer만 기록하며, 그 밖의 응답 헤더나 요청 URL·요청 헤더는 저장하지 않습니다. 플러그인 설정 시크릿이나 세션 토큰이 포함된 응답은 거부됩니다. 한도는 항목 본문 512 KiB, 노드당 숨김 데이터 2 MiB, 실행당 메모리 32 MiB이며, 거부 시 예외를 던지지 않고 `{ kept: false, reason }`을 반환합니다.
+- **실행과 함께 스테이징.** 보관된 항목은 메모리에 유지되었다가 분석가가 실행을 적용할 때 후속 배치 쓰기로 기록됩니다(그래프 변경 없이 원본 결과만 스테이징된 실행은 Review 대화상자 없이 바로 적용됩니다).
+
 ### 벌크 작업
 
 `deleteNodes(ids[])`와 `deleteEdges(ids[])`는 각각 수백 번의 왕복 대신 ID마다 삭제 하나를 한 배치로 스테이징하는 **단일 브리지 호출**입니다. ID 중 하나라도 알 수 없으면 호출 전체가 거부되므로(`no node <id> in this project` / `no edge <id> in this project`), 그래프에서 읽은 ID만 전달하세요. 전체 그래프 변이(예: Korean Roulette이 전체 그래프를 지우는 경우)에는 벌크 형태를 선호하세요. 영향을 받은 각 노드와 엣지는 여전히 분석가가 검토하는 변경 세트에 각자의 항목으로 나타납니다.
@@ -197,7 +224,7 @@ mock은 다음 점에서 앱과 달라서, 테스트가 통과해도 이 차이�
 - `updateNode`, `deleteNode`, `deleteEdge`와 벌크 삭제는 알 수 없는 ID를 거부하지 않습니다.
 - `run.platform`은 항상 `"web"`입니다.
 
-`MockContextOptions`는 `nodes`, `edges`, `params`, `config`, `selection`, `grantedScopes`, `projectId`, `pluginId`, `signal`, `netHandler`, `probeHandler`를 허용합니다. `ctx.mock` 레코드는 `nodes`, `edges`, `createdNodes`, `createdEdges`, `deletedNodeIds`, `deletedEdgeIds`, `updatedNodes`, `progress`를 노출합니다. 전체 테스트 예제는 [퀵스타트](quickstart.md)를 참조하세요.
+`MockContextOptions`는 `nodes`, `edges`, `params`, `config`, `selection`, `grantedScopes`, `projectId`, `pluginId`, `signal`, `netHandler`, `probeHandler`, `retain`(`true` 또는 `RetainResult`를 반환하는 핸들러; 두 경로를 모두 테스트할 수 있도록 기본값은 생략)을 허용합니다. `ctx.mock` 레코드는 `nodes`, `edges`, `createdNodes`, `createdEdges`, `deletedNodeIds`, `deletedEdgeIds`, `updatedNodes`, `progress`, `retained`를 노출합니다. 전체 테스트 예제는 [퀵스타트](quickstart.md)를 참조하세요.
 
 !!! note "참조 구현"
     `createMockContext`는 `sdk.ts` 자체에 구현되어 있습니다. 위의 이름들을 안정적인 계약으로 취급하세요.
