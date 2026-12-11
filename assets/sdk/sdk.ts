@@ -1,6 +1,5 @@
-// Vineyard plugin SDK (types, define helpers and createMockContext): the app's copy as of 2026-11-16,
+// Vineyard plugin SDK (types, define helpers and createMockContext): the app's copy as of 2026-12-11,
 // with the pack-level `summary` a pack's build writes into its manifest.
-// @vineyard/plugin-sdk (in-app runtime copy).
 //
 // A plugin is `export default definePlugin({ manifest, run })`. It only ever touches the
 // host through `ctx` (the HostContext) — never fetch/DOM/token directly. A ctx member is
@@ -135,7 +134,13 @@ export interface TypeRef {
 export interface GraphNode {
     id: string;
     type: string;
+    /** The node's VISIBLE fields. Keys starting with "_" are hidden and never handed out here. */
     data: Record<string, unknown>;
+    /**
+     * What hidden fields the node holds, without their values (lib/hidden-data.ts HiddenSummary). A
+     * plugin is told only about its own `__plugin_results` slot; absent when there is nothing to tell.
+     */
+    hidden?: Record<string, unknown>;
 }
 export interface GraphEdge {
     id: string;
@@ -192,7 +197,9 @@ export interface SafeRequestInit {
 export interface SafeResponse {
     ok: boolean;
     status: number;
-    headers: Record<string, string>; // sanitized subset
+    // Every response header the runtime exposes, as egress.ts copies them: NOT filtered. (This said
+    // "sanitized subset", which nothing ever did.) ctx.retain keeps none but the content type.
+    headers: Record<string, string>;
     text(): Promise<string>;
     json(): Promise<unknown>;
 }
@@ -222,6 +229,34 @@ export interface SafeProbeResponse {
     error?: string; // set on guard rejection or transport error; status is 0 then
     bodyEncoding?: 'base64'; // present when the body is base64-encoded
     headerNames?: string[]; // when requested: header names as sent
+}
+
+// ---- retain (raw results) --------------------------------------------------------------------
+// `ctx.retain` keeps a call's raw response on a node, hidden (plugin-results-spec.md): under the
+// node's `__plugin_results`, in this plugin's own slot, per `op`. The HOST fills in the time, the
+// versions, the content type, the cut and the call's params; no other response header, and never
+// the request URL or request headers. Optional: an
+// older app has none, so a pack calls it only after `typeof ctx.retain === 'function'`, and the
+// analyst can turn it off per plugin (then it is absent too).
+/** A response handed over as plain parts, when the plugin did not get it as a SafeResponse. */
+export interface RetainInput {
+    status: number;
+    headers?: Record<string, string>;
+    /** The body as received. A binary one (`bodyEncoding: 'base64'`) is not kept: the call is refused. */
+    body: string;
+    bodyEncoding?: 'base64';
+}
+export interface RetainOptions {
+    /**
+     * Ignored. Raw results keep only the newest answer per call since 2026-11-25; the option stays
+     * so a pack written against the earlier SDK still type-checks.
+     */
+    history?: boolean;
+}
+/** `kept: false` says why, never by quoting the value that caused it. Refusals do not throw. */
+export interface RetainResult {
+    kept: boolean;
+    reason?: string;
 }
 
 /** What stageMerge stages — the shape of agent/graph-analytics.ts MergePlan it reads. */
@@ -363,6 +398,35 @@ export interface HostContext {
         status?(s: 'running' | 'waiting'): void;
     };
 
+    /**
+     * Keep `response` as this plugin's raw result for call `op` on node `nodeId` — a node in the
+     * project or one this run created (the id createNode returned). `op` is a lowercase call name
+     * (`host`, `search`): /^[a-z][a-z0-9_]{0,63}$/. Staged with the run and written when the analyst
+     * applies it. Present only in an app that supports it and while the analyst keeps raw results.
+     */
+    retain?(
+        nodeId: string,
+        op: string,
+        response: SafeResponse | SafeProbeResponse | RetainInput,
+        opts?: RetainOptions,
+    ): Promise<RetainResult>;
+
+    /**
+     * Keep the PART of `response` that is about node `nodeId`, for an answer that describes many
+     * nodes (a search page, a batch): `pointers` are JSON Pointers into its body (`/matches/3`, or
+     * several, kept as an array in that order). The host cuts the excerpt and records the pointers, so
+     * it reads as an excerpt, never as the answer.
+     * Separate from `retain` so a pack can feature-detect it: an older host has no retainExcerpt,
+     * and a pack there keeps nothing rather than the whole page on every node.
+     */
+    retainExcerpt?(
+        nodeId: string,
+        op: string,
+        response: SafeResponse | SafeProbeResponse | RetainInput,
+        pointers: string | string[],
+        opts?: RetainOptions,
+    ): Promise<RetainResult>;
+
     readonly signal?: AbortSignal;
     onCancel?(handler: () => void | Promise<void>): void;
 }
@@ -440,6 +504,12 @@ export interface MockContextOptions {
     ) => Promise<{ status: number; body: string; headers?: Record<string, string> }>;
     /** Simulate ctx.net.probe — return a raw SafeProbeResponse; present only if provided. */
     probeHandler?: (input: string, init?: SafeProbeInit) => Promise<SafeProbeResponse>;
+    /**
+     * Give the mock a `ctx.retain`, which records each call in `mock.retained` and answers with this
+     * function's result (`{kept: true}` when it is `true`). Absent by default, as in an app that has
+     * none, so a pack's test can run both paths.
+     */
+    retain?: true | ((nodeId: string, op: string, response: unknown, opts?: RetainOptions) => RetainResult);
 }
 
 /** Wrap a raw {status, body, headers} payload as a SafeResponse (text()/json() resolve locally). */
@@ -462,6 +532,8 @@ export interface MockContext extends HostContext {
         createdEdges: EdgeDraft[];
         updatedNodes: Array<{ id: string; data: Record<string, unknown> }>;
         progress: Array<{ percent?: number; message?: string; phase?: string }>;
+        /** Each ctx.retain call, as made, when `retain` was asked for. */
+        retained: Array<{ nodeId: string; op: string; response: unknown; opts?: RetainOptions }>;
     };
 }
 
@@ -481,6 +553,7 @@ export function createMockContext(opts: MockContextOptions = {}): MockContext {
         createdEdges: [],
         updatedNodes: [],
         progress: [],
+        retained: [],
     };
 
     const graphAny =
@@ -608,6 +681,14 @@ export function createMockContext(opts: MockContextOptions = {}): MockContext {
             log: () => {},
             status: () => {},
         },
+        ...(opts.retain
+            ? {
+                  retain: async (nodeId: string, op: string, response: unknown, o?: RetainOptions) => {
+                      mock.retained.push({ nodeId, op, response, ...(o ? { opts: o } : {}) });
+                      return opts.retain === true ? { kept: true } : opts.retain!(nodeId, op, response, o);
+                  },
+              }
+            : {}),
         signal: opts.signal,
         onCancel: () => {},
         mock,
