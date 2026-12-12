@@ -1,0 +1,202 @@
+site_name: VINEYARD Documentation
+site_description: >-
+  User guide, developer documentation, and the marketplace browser for the
+  VINEYARD Plugin Pack, Type Pack and Skill Pack ecosystem.
+site_author: vineyard-run
+site_url: https://docs.vineyard.run/
+copyright: Copyright &copy; VINEYARD
+
+# Fully static output. `mkdocs build` produces ./site_html with no server requirement.
+docs_dir: docs
+
+# Hidden while the crypto-tracing Skill Pack is withdrawn: the recipe tells the analyst to run a
+# pack that is no longer installable. Both language editions are named because the i18n plugin maps
+# .ko.md. `draft_docs` keeps them previewable with `mkdocs serve` but out of `mkdocs build` and
+# `mkdocs gh-deploy`, so the page, its search entry and its URL are gone from the published site.
+draft_docs: |
+  guide/recipes/crypto-trace.md
+  guide/recipes/crypto-trace.ko.md
+site_dir: site_html
+use_directory_urls: true
+
+theme:
+  name: material
+  custom_dir: overrides
+  language: en
+  favicon: assets/favicon.svg
+  logo: assets/logo.svg
+  icon:
+    repo: fontawesome/brands/github
+    # The header mark comes from `theme.logo` above, which takes precedence over `icon.logo`.
+  font:
+    text: Inter
+    code: JetBrains Mono
+  palette:
+    # Light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: deep purple
+      accent: purple
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    # Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: deep purple
+      accent: purple
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - navigation.footer
+    - navigation.tracking
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+    - content.tooltips
+
+hooks:
+  - hooks/asset_version.py
+
+extra_css:
+  - stylesheets/extra.css
+
+extra_javascript:
+  - javascripts/community.js
+  # Home-page background. Global because extra_javascript has no per-page form; the script itself
+  # returns immediately when #vy-skyline is absent, which it is on every page but one.
+  - javascripts/skyline.js
+  # User-guide clips: play while on screen, never for readers who ask for reduced motion.
+  - javascripts/clips.js
+
+extra:
+  generator: false
+  social:
+    - icon: fontawesome/solid/globe
+      link: https://vineyard.run
+      name: VINEYARD homepage
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      permalink_title: Anchor link to this section
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.details
+  - pymdownx.keys
+  - pymdownx.mark
+  - pymdownx.caret
+  - pymdownx.tilde
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+plugins:
+  - search
+  - i18n:
+      languages:
+        - locale: en
+          name: English
+          default: true
+        - locale: ko
+          name: 한국어
+          nav_translations:
+            Home: 홈
+            Marketplace: 마켓플레이스
+            "User Guide": 사용자 가이드
+            "Getting started": 시작하기
+            "Signed in or local": 로그인 모드와 로컬 모드
+            "The desktop app": 데스크탑 앱
+            "Browse & install": 둘러보기 및 설치
+            "Running plugins": 플러그인 실행
+            "Working with Type Packs": Type Pack 사용하기
+            "The canvas": 캔버스
+            "The Properties panel": Properties 패널
+            "Tasks & runs": 작업 및 실행
+            "AI agent": AI 에이전트
+            "Keyboard shortcuts": 단축키
+            Recipes: 조사 레시피
+            "From a phishing domain to its infrastructure": 피싱 도메인에서 인프라까지
+            "Pivoting on an account or handle": 계정·핸들 피벗
+            "Working with Skill Packs": Skill Pack 사용하기
+            "Developer Guide": 개발자 가이드
+            "Quickstart — your first plugin": "퀵스타트: 첫 플러그인"
+            "Plugin manifests & packs": 플러그인 매니페스트 및 팩
+            "Type Packs": Type Pack
+            "SDK, ctx & lifecycle": SDK, ctx 및 생명주기
+            "Sandbox & security": 샌드박스 및 보안
+            "Skill Packs": Skill Pack
+            "Distribution, publishing & updates": 배포, 게시 및 업데이트
+            Reference: 레퍼런스
+            "Plugin manifest schema": 플러그인 매니페스트 스키마
+            "Type Pack schema": Type Pack 스키마
+            "Registry entry schemas": 레지스트리 엔트리 스키마
+            "Scopes reference": 스코프 레퍼런스
+  - minify:
+      minify_html: true
+
+nav:
+  - Home: index.md
+  - Marketplace:
+      - marketplace.md
+  - User Guide:
+      - guide/index.md
+      - Getting started: guide/getting-started.md
+      - Signed in or local: guide/modes.md
+      - The desktop app: guide/desktop.md
+      - Browse & install: guide/installing.md
+      - Running plugins: guide/running-plugins.md
+      - Working with Type Packs: guide/typepacks.md
+      - Working with Skill Packs: guide/skillpacks.md
+      - The canvas: guide/canvas.md
+      - The Properties panel: guide/properties.md
+      - Tasks & runs: guide/tasks.md
+      - AI agent: guide/ai-agent.md
+      - Keyboard shortcuts: guide/shortcuts.md
+      - Recipes:
+          - guide/recipes/index.md
+          - From a phishing domain to its infrastructure: guide/recipes/phishing-domain.md
+          - Pivoting on an account or handle: guide/recipes/account-pivot.md
+  - Developer Guide:
+      - develop/index.md
+      - Quickstart — your first plugin: develop/quickstart.md
+      - Plugin manifests & packs: develop/plugin-manifest.md
+      - SDK, ctx & lifecycle: develop/sdk.md
+      - Sandbox & security: develop/security.md
+      - Type Packs: develop/typepacks.md
+      - Skill Packs: develop/skillpacks.md
+      - Distribution, publishing & updates: develop/publishing.md
+  - Reference:
+      - reference/index.md
+      - Plugin manifest schema: reference/plugin-schema.md
+      - Type Pack schema: reference/typepack-schema.md
+      - Registry entry schemas: reference/registry-schema.md
+      - Scopes reference: reference/scopes.md
