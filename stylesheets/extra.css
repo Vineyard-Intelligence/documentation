@@ -1,0 +1,583 @@
+/* ============================================================================
+   VINEYARD docs — purple brand theme + community browser
+   ========================================================================== */
+
+:root {
+  /* Brand violet ramp */
+  --vy-50:  #f5f3ff;
+  --vy-100: #ede9fe;
+  --vy-200: #ddd6fe;
+  --vy-300: #c4b5fd;
+  --vy-400: #a78bfa;
+  --vy-500: #8b5cf6;
+  --vy-600: #7c3aed;
+  --vy-700: #6d28d9;
+  --vy-800: #5b21b6;
+  --vy-900: #4c1d95;
+  --vy-950: #2e1065;
+}
+
+/* ---- Material primary/accent override (light) ---------------------------- */
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color:        var(--vy-700);
+  --md-primary-fg-color--light: var(--vy-500);
+  --md-primary-fg-color--dark:  var(--vy-900);
+  --md-accent-fg-color:         var(--vy-600);
+  --md-accent-fg-color--transparent: rgba(124, 58, 237, 0.1);
+  --md-typeset-a-color:         var(--vy-700);
+
+  --vy-surface:        #ffffff;
+  --vy-surface-2:      #faf8ff;
+  --vy-border:         rgba(109, 40, 217, 0.14);
+  --vy-border-strong:  rgba(109, 40, 217, 0.30);
+  --vy-text-muted:     #5b5470;
+  --vy-chip-bg:        var(--vy-100);
+  --vy-chip-fg:        var(--vy-800);
+  /* Card chips: Mantine's light gray, the colour the app's chips use */
+  --vy-badge-bg:       #f1f3f5;
+  --vy-badge-fg:       #212529;
+}
+
+/* ---- Material primary/accent override (dark / slate) --------------------- */
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color:        var(--vy-500);
+  --md-primary-fg-color--light: var(--vy-400);
+  --md-primary-fg-color--dark:  var(--vy-700);
+  --md-accent-fg-color:         var(--vy-400);
+  --md-accent-fg-color--transparent: rgba(167, 139, 250, 0.12);
+  --md-typeset-a-color:         var(--vy-300);
+
+  --md-default-bg-color:        hsl(258, 18%, 9%);
+  --md-default-bg-color--light: hsl(258, 16%, 12%);
+
+  --vy-surface:        hsla(258, 18%, 14%, 0.72);
+  --vy-surface-2:      hsla(258, 18%, 17%, 0.55);
+  --vy-border:         rgba(167, 139, 250, 0.18);
+  --vy-border-strong:  rgba(167, 139, 250, 0.38);
+  --vy-text-muted:     #b3a9cc;
+  --vy-chip-bg:        rgba(139, 92, 246, 0.16);
+  --vy-chip-fg:        var(--vy-200);
+  --vy-badge-bg:       #111315;
+  --vy-badge-fg:       #f8f9fa;
+}
+
+/* Header tint: subtle gradient instead of flat fill */
+.md-header {
+  background: linear-gradient(95deg, var(--vy-700) 0%, var(--vy-900) 100%);
+}
+[data-md-color-scheme="slate"] .md-header {
+  background: linear-gradient(95deg, var(--vy-900) 0%, hsl(258, 24%, 12%) 100%);
+}
+.md-tabs {
+  background: transparent;
+}
+
+/* Selection */
+::selection { background: var(--vy-300); color: var(--vy-950); }
+
+/* ============================================================================
+   Landing page
+   ==========================================================================
+
+   The hero block that used to live here is gone, and with it its gradient panel, kicker pill and
+   three-button CTA row. What replaces it is the same procedural skyline the product site paints
+   (docs/javascripts/skyline.js), so the two front doors read as one product.
+
+   Everything below is scoped by `body:has(#vy-skyline)` rather than a body class, because
+   mkdocs-material offers no per-page body class and adding one means a custom theme template for
+   what is otherwise a stylesheet change. `:has()` keys the whole treatment off the single element
+   only the home page renders — so a page that does not draw the canvas cannot accidentally
+   inherit a transparent content area.
+   ========================================================================== */
+#vy-skyline {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+  background: #010405; /* the sky itself is painted in-canvas */
+}
+
+/* The canvas is behind the content but in front of Material's own backgrounds, so those have to
+   step out of the way — otherwise the page paints an opaque sheet over the skyline and the only
+   visible symptom is "the background did nothing". */
+body:has(#vy-skyline),
+body:has(#vy-skyline) .md-main,
+body:has(#vy-skyline) .md-container,
+body:has(#vy-skyline) .md-content,
+body:has(#vy-skyline) .md-content__inner {
+  background: transparent;
+}
+
+/* Above the canvas — and it has to be the CONTENT that is lifted, not just .md-main.
+   The canvas is `position: fixed` and therefore paints above every STATIC sibling in the same
+   stacking context no matter what order they are in, so lifting .md-main alone moved the canvas
+   with it and the heading stayed underneath. The symptom was specific enough to be misleading:
+   the cards were visible and the title was not, because `backdrop-filter` on .vy-card happens to
+   create a stacking context of its own and the h1 has nothing. Measured with elementFromPoint,
+   which named CANVAS as the topmost element over the title. */
+body:has(#vy-skyline) .md-main { position: relative; z-index: 1; }
+.vy-home { position: relative; z-index: 1; }
+
+/* The header keeps a solid fill: translucent over a moving skyline makes the nav text unreadable
+   at exactly the moment someone is trying to leave the page. */
+body:has(#vy-skyline) .md-footer { position: relative; z-index: 1; }
+
+/* A soft scrim between the skyline and the words.
+   The brightest part of the image — the lit windows of the near towers — sits exactly where the
+   centred lede paragraph does, and text-shadow alone was not enough: every glyph had a different
+   backdrop, which is the specific thing that makes a line tiring to read rather than merely
+   low-contrast. Darkest at the top centre, gone by the card row, so the skyline is still the
+   background and not a wash.
+
+   `z-index: -1` inside .vy-home's own stacking context, so it lands above the canvas (z 0) and
+   below this block's text — one pseudo-element, no extra markup. */
+.vy-home::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 68% 52% at 50% 20%, rgba(1, 3, 10, .86), rgba(1, 3, 10, .45) 55%, transparent 78%);
+}
+
+.vy-home {
+  max-width: 58rem;
+  margin: 0 auto;
+  padding: 4rem 0 5rem;
+  text-align: center;
+}
+.vy-home h1 {
+  color: #fff;
+  font-weight: 800;
+  font-size: 2.6rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 0 0 .8rem;
+  text-shadow: 0 2px 24px rgba(1, 4, 5, .9);
+}
+/* The one-line promise under the title.
+   `h1 + p` — the paragraph IMMEDIATELY after the title, and nothing else. The first version of
+   this was `> p:not(.vy-home__lede)`, which also caught the paragraph holding the two closing
+   buttons: it inherited `max-width: 32rem`, so the pair no longer fitted on one 640px line and
+   the second button wrapped underneath. A rule that describes a POSITION beats one that lists
+   the things it is not. */
+.vy-home > h1 + p {
+  color: rgba(255, 255, 255, .92);
+  font-size: 1.15rem;
+  font-weight: 500;
+  margin: 0 auto .9rem;
+  max-width: 32rem;
+  text-shadow: 0 1px 12px rgba(1, 4, 5, .9);
+}
+/* What the product actually is, for the reader who does not know yet. Narrower and quieter than
+   the line above it — the title states the promise, this states the scope. */
+.vy-home .vy-home__lede {
+  color: rgba(255, 255, 255, .74);
+  font-size: .88rem;
+  line-height: 1.7;
+  margin: 0 auto 3rem;
+  max-width: 36rem;
+  text-shadow: 0 1px 12px rgba(1, 4, 5, .9);
+}
+.vy-home .vy-home__lede strong { color: rgba(255, 255, 255, .95); }
+
+/* Section headings between the card blocks. Small and lettered rather than large, so they label
+   the groups without competing with the title. */
+.vy-home h2 {
+  color: rgba(255, 255, 255, .78);
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  margin: 2.6rem 0 1rem;
+  border: 0;
+  text-shadow: 0 1px 3px rgba(1, 4, 5, 1), 0 1px 14px rgba(1, 4, 5, .95);
+}
+.vy-home h2:first-of-type { margin-top: 0; }
+
+/* The secondary row: deeper links into the guide, as a two-column list rather than more cards.
+   Cards for these would give four more boxes equal in weight to "Start here", and the point of
+   this row is that it is subordinate to it. */
+/* Its own surface, for the same reason the cards have one: this row sits lower down the page
+   where the scrim has faded and the near towers are at their brightest, and four lines of small
+   grey text over lit windows is not readable at any weight. */
+.vy-home .vy-linkrow {
+  background: rgba(12, 8, 26, .62);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(177, 151, 252, .2);
+  border-radius: .2rem;
+  padding: .4rem 1.4rem;
+}
+/* Two columns, not three: four items across three tracks leaves a 3 + 1 orphan, which reads as a
+   layout that ran out rather than a set of four. */
+.vy-home .vy-linkrow ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  gap: 0 2rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+.vy-home .vy-linkrow li {
+  margin: 0;
+  padding: .7rem 0;
+  font-size: .82rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, .72);
+  border-bottom: 1px solid rgba(177, 151, 252, .14);
+}
+/* The last row of the grid has nothing under it, so its rules would float. */
+.vy-home .vy-linkrow li:nth-last-child(-n + 2) { border-bottom: 0; }
+.vy-home .vy-linkrow li strong a { color: #fff; text-decoration: none; }
+.vy-home .vy-linkrow li strong a:hover { color: var(--vy-300, #c4b5fd); }
+.vy-home .vy-linkrow .twemoji,
+.vy-home .vy-linkrow svg { width: .95rem; height: .95rem; vertical-align: -.15em; fill: var(--vy-300, #c4b5fd); }
+
+/* The two closing buttons need room between them and the row above. */
+.vy-home .md-button { margin: 2.2rem .3rem 0; }
+.vy-home .md-button {
+  border-radius: .2rem;
+  border-color: rgba(255, 255, 255, .35);
+  color: #fff;
+}
+.vy-home .md-button--primary {
+  background: var(--md-primary-fg-color);
+  border-color: var(--md-primary-fg-color);
+  color: #fff;
+}
+
+/* Cards sit on the skyline rather than on the page, so they carry their own translucent surface.
+   `backdrop-filter` is what keeps the text legible over the brightest part of the image without
+   making the panel opaque enough to hide it. */
+body:has(#vy-skyline) .vy-card {
+  background: rgba(12, 8, 26, .62);
+  backdrop-filter: blur(6px);
+  border-color: rgba(177, 151, 252, .28);
+  text-align: left;
+}
+body:has(#vy-skyline) .vy-card:hover {
+  border-color: rgba(177, 151, 252, .6);
+  background: rgba(18, 12, 36, .72);
+}
+body:has(#vy-skyline) .vy-card h3 { color: #fff; }
+body:has(#vy-skyline) .vy-card,
+body:has(#vy-skyline) .vy-card p { color: rgba(255, 255, 255, .78); }
+body:has(#vy-skyline) .vy-card a { color: var(--vy-300, #c4b5fd); }
+
+@media (max-width: 44rem) {
+  .vy-home { padding: 2.4rem 0 3rem; }
+  .vy-home h1 { font-size: 1.9rem; }
+}
+
+/* Feature card grid (markdown via .grid.cards already styled by Material;
+   add a lighter custom variant) */
+.vy-cardgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+  margin: 1.2rem 0 2rem;
+}
+.vy-card {
+  border: 1px solid var(--vy-border);
+  border-radius: .2rem;
+  padding: 1.1rem 1.2rem;
+  background: var(--vy-surface);
+  transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+}
+.vy-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--vy-border-strong);
+  box-shadow: 0 14px 30px -20px rgba(76,29,149,.5);
+}
+.vy-card h3 { margin: .1rem 0 .35rem; font-size: .95rem; }
+.vy-card p { margin: 0; font-size: .8rem; color: var(--vy-text-muted); }
+.vy-card .vy-card-ico { color: var(--md-primary-fg-color); }
+
+/* ============================================================================
+   Community browser
+   ========================================================================== */
+
+/* Make the community page full-bleed within the content column */
+.vy-community { margin-top: .5rem; }
+
+.vy-community__toolbar {
+  position: sticky;
+  top: 2.6rem;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  align-items: center;
+  padding: .7rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--vy-border);
+  border-radius: .2rem;
+  background: var(--vy-surface);
+  backdrop-filter: blur(10px);
+}
+.vy-search {
+  position: relative;
+  flex: 1 1 16rem;
+  min-width: 12rem;
+}
+.vy-search input {
+  width: 100%;
+  padding: .55rem .7rem .55rem 2rem;
+  border-radius: .2rem;
+  border: 1px solid var(--vy-border-strong);
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  font-size: .82rem;
+  outline: none;
+}
+.vy-search input:focus { border-color: var(--md-accent-fg-color); box-shadow: 0 0 0 3px var(--md-accent-fg-color--transparent); }
+.vy-search .vy-search__ico {
+  position: absolute; left: .55rem; top: 50%; transform: translateY(-50%);
+  width: 1rem; height: 1rem; color: var(--vy-text-muted);
+}
+.vy-select {
+  padding: .5rem .6rem;
+  border-radius: .2rem;
+  border: 1px solid var(--vy-border-strong);
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  font-size: .78rem;
+  cursor: pointer;
+}
+
+/* Segmented kind filter: native radios, visually hidden, the label span is the segment */
+.vy-seg { display: inline-flex; border: 1px solid var(--vy-border-strong); border-radius: .2rem; overflow: hidden; }
+.vy-seg label { position: relative; display: flex; cursor: pointer; }
+.vy-seg label + label { border-left: 1px solid var(--vy-border); }
+.vy-seg input { position: absolute; opacity: 0; pointer-events: none; }
+.vy-seg span {
+  display: flex; align-items: center; padding: .5rem .8rem; font-size: .78rem; font-weight: 600;
+  color: var(--vy-text-muted);
+}
+.vy-seg input:checked + span { background: var(--md-primary-fg-color); color: #fff; }
+.vy-seg input:focus-visible + span { outline: 2px solid var(--md-accent-fg-color); outline-offset: -2px; }
+
+.vy-check { display: inline-flex; align-items: center; gap: .35rem; font-size: .78rem; color: var(--vy-text-muted); cursor: pointer; user-select: none; }
+.vy-check input { accent-color: var(--md-primary-fg-color); }
+
+.vy-count { font-size: .74rem; color: var(--vy-text-muted); margin: 0 0 .8rem; }
+.vy-count strong { color: var(--md-default-fg-color); }
+
+/* Card grid */
+.vy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: .9rem;
+}
+.vy-pcard {
+  position: relative; /* anchors the title button's ::after overlay */
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--vy-border);
+  border-radius: .2rem;
+  padding: 1rem;
+  background: var(--vy-surface);
+  cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+}
+.vy-pcard:hover {
+  transform: translateY(-3px);
+  border-color: var(--vy-border-strong);
+  box-shadow: 0 16px 34px -22px rgba(76,29,149,.55);
+}
+.vy-pcard__head { display: flex; align-items: center; gap: .6rem; margin-bottom: .55rem; }
+.vy-pcard__icon {
+  flex: 0 0 auto;
+  width: 2.3rem; height: 2.3rem;
+  display: grid; place-items: center;
+  border-radius: .2rem;
+}
+/* Tile colour by kind (card + drawer): Mantine's light variant of the app's hues — grape, cyan,
+   indigo — so a plugin pack and a skill pack are never two shades of purple. The slate values are
+   what the app's dark theme renders. */
+.vy-tile--pluginpack { background: #f3d9fa; color: #862e9c; }
+.vy-tile--typepack   { background: #c5f6fa; color: #0b7285; }
+.vy-tile--skillpack  { background: #dbe4ff; color: #364fc7; }
+[data-md-color-scheme="slate"] .vy-tile--pluginpack { background: #43174e; color: #f8f0fc; }
+[data-md-color-scheme="slate"] .vy-tile--typepack   { background: #063943; color: #e3fafc; }
+[data-md-color-scheme="slate"] .vy-tile--skillpack  { background: #1b2864; color: #edf2ff; }
+.vy-pcard__icon svg { width: 1.25rem; height: 1.25rem; }
+/* Optional pinned thumbnail. The kind's icon is the base layer; the image covers it and is hidden
+   if both allowed hosts fail, so the tile degrades to the icon rather than an empty box. */
+.vy-thumb { position: relative; overflow: hidden; }
+.vy-thumb__img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.vy-thumb__img[hidden] { display: none; }
+.vy-pcard__title { min-width: 0; }
+.vy-pcard__name {
+  display: block; max-width: 100%;
+  padding: 0; border: 0; background: none; color: inherit; cursor: pointer;
+  font: inherit; font-weight: 700; font-size: .9rem; line-height: 1.2; text-align: left;
+  overflow-wrap: anywhere;
+}
+/* The title is the card's only control; this stretches its hit area over the whole card. */
+.vy-pcard__name::after { content: ""; position: absolute; inset: 0; border-radius: .2rem; }
+.vy-pcard__name:focus-visible { outline: none; }
+.vy-pcard__name:focus-visible::after { outline: 2px solid var(--md-accent-fg-color); outline-offset: 2px; }
+.vy-pcard__author { font-size: .72rem; color: var(--vy-text-muted); margin-top: .1rem; }
+.vy-pcard__desc {
+  font-size: .78rem; color: var(--vy-text-muted); line-height: 1.45;
+  margin: 0 0 .7rem;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.vy-pcard__foot { margin-top: auto; display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+
+/* Badges / chips */
+.vy-badge {
+  display: inline-flex; align-items: center; gap: .25rem;
+  font-size: .74rem; font-weight: 600;
+  padding: .22rem .5rem; border-radius: .2rem;
+  background: var(--vy-badge-bg); color: var(--vy-badge-fg);
+  white-space: nowrap;
+}
+.vy-verified { color: var(--vy-500); display: inline-flex; }
+/* A deprecated pack: Mantine's light yellow, as the app's badge. Raised over the title button's
+   ::after overlay so its tooltip (the registry's reason) is reachable. */
+.vy-badge--deprecated {
+  position: relative; z-index: 1;
+  margin-top: .3rem; cursor: help;
+  background: rgba(250, 176, 5, .15); color: #e67700;
+}
+[data-md-color-scheme="slate"] .vy-badge--deprecated { color: #ffd43b; }
+/* The drawer's delisting notice */
+.vy-notice {
+  font-size: .8rem; line-height: 1.5;
+  margin: 0 0 1rem; padding: .6rem .75rem;
+  border: 1px solid rgba(250, 176, 5, .45); border-radius: .2rem;
+  background: rgba(250, 176, 5, .1);
+}
+.vy-notice p { margin: .25rem 0 0; }
+
+/* Skill Pack playbook overview (drawer) */
+.vy-skill-overview {
+  white-space: pre-wrap; word-break: break-word;
+  font-size: .78rem; line-height: 1.5;
+  max-height: 15rem; overflow: auto;
+  margin: .25rem 0 0; padding: .6rem .7rem;
+  background: var(--vy-chip-bg); color: var(--vy-text);
+  border: 1px solid var(--vy-border); border-radius: .2rem;
+}
+.vy-verified svg { width: .85rem; height: .85rem; }
+
+/* Empty / loading states */
+.vy-state {
+  text-align: center; padding: 3rem 1rem; color: var(--vy-text-muted);
+  border: 1px dashed var(--vy-border-strong); border-radius: .2rem;
+}
+.vy-state svg { width: 2.4rem; height: 2.4rem; opacity: .5; margin-bottom: .6rem; }
+.vy-skel {
+  height: 9.5rem; border-radius: .2rem;
+  background: linear-gradient(100deg, var(--vy-surface) 30%, var(--vy-surface-2) 50%, var(--vy-surface) 70%);
+  background-size: 200% 100%;
+  animation: vy-shimmer 1.3s ease-in-out infinite;
+  border: 1px solid var(--vy-border);
+}
+@keyframes vy-shimmer { to { background-position: -200% 0; } }
+
+/* Detail drawer */
+.vy-drawer-backdrop {
+  position: fixed; inset: 0; z-index: 20;
+  background: rgba(20, 8, 40, .55);
+  backdrop-filter: blur(2px);
+  opacity: 0; pointer-events: none; transition: opacity .18s ease;
+}
+.vy-drawer-backdrop.is-open { opacity: 1; pointer-events: auto; }
+.vy-drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 21;
+  /* 45rem: room for the plugin, input/output and permission rows; prose is capped below. */
+  width: min(45rem, 94vw);
+  background: var(--md-default-bg-color);
+  border-left: 1px solid var(--vy-border-strong);
+  box-shadow: -20px 0 60px -30px rgba(0,0,0,.6);
+  transform: translateX(100%);
+  /* Hidden once it has slid out, so a closed drawer's controls leave the tab order */
+  visibility: hidden;
+  transition: transform .22s cubic-bezier(.4,0,.2,1), visibility 0s linear .22s;
+  overflow-y: auto;
+  padding: 1.4rem 1.4rem 3rem;
+}
+.vy-drawer.is-open { transform: translateX(0); visibility: visible; transition: transform .22s cubic-bezier(.4,0,.2,1); }
+.vy-drawer__close {
+  position: absolute; top: .9rem; right: .9rem;
+  border: 1px solid var(--vy-border); background: var(--vy-surface);
+  border-radius: .2rem; width: 2rem; height: 2rem; cursor: pointer;
+  display: grid; place-items: center; color: var(--md-default-fg-color);
+}
+.vy-drawer__head { display: flex; gap: .8rem; align-items: center; margin: .2rem 0 1rem; padding-right: 2.4rem; }
+.vy-drawer__icon {
+  width: 3rem; height: 3rem; border-radius: .2rem; flex: 0 0 auto;
+  display: grid; place-items: center;
+}
+.vy-drawer__icon svg { width: 1.6rem; height: 1.6rem; }
+.vy-drawer h2 { margin: 0; font-size: 1.15rem; line-height: 1.2; }
+.vy-drawer__author { font-size: .8rem; color: var(--vy-text-muted); margin-top: .15rem; }
+.vy-drawer__desc { font-size: .85rem; line-height: 1.55; margin: 0 0 1.1rem; max-width: 70ch; }
+/* A pack's page (its `description`): the author's Markdown, kept to the drawer's prose width. */
+/* Framed, as in the app: the author's text in a bordered, faintly tinted box, so it does not run into
+   the drawer's own sections around it. */
+.vy-page {
+  font-size: .82rem; line-height: 1.55;
+  padding: .75rem .95rem; border: 1px solid var(--vy-border); border-radius: .2rem;
+  background: var(--vy-surface);
+}
+.vy-page > :last-child { margin-bottom: 0; }
+.vy-page p { margin: 0 0 .65rem; }
+.vy-page ul { margin: 0 0 .65rem; padding-left: 1.2rem; }
+.vy-page li { margin: .15rem 0; }
+.vy-page code { font-size: .74rem; }
+.vy-page__addr { word-break: break-all; user-select: all; }
+.vy-drawer h4 {
+  font-size: .68rem; text-transform: uppercase; letter-spacing: .1em;
+  color: var(--vy-text-muted); margin: 1.2rem 0 .5rem; font-weight: 700;
+}
+.vy-kv { display: grid; grid-template-columns: max-content 1fr; gap: .3rem .8rem; font-size: .8rem; }
+.vy-kv dt { color: var(--vy-text-muted); }
+.vy-kv dd { margin: 0; word-break: break-word; }
+.vy-kv code { font-size: .74rem; }
+.vy-perm { display: flex; gap: .55rem; align-items: flex-start; font-size: .8rem; padding: .35rem 0; border-bottom: 1px solid var(--vy-border); }
+.vy-perm:last-child { border-bottom: 0; }
+.vy-perm__ico { flex: 0 0 auto; margin-top: .1rem; color: var(--md-primary-fg-color); }
+.vy-perm__ico svg { width: 1rem; height: 1rem; }
+/* A plugin's input → output types, under its description */
+.vy-io { display: block; margin-top: .25rem; font-size: .72rem; color: var(--vy-text-muted); }
+.vy-io code { font-size: .68rem; }
+.vy-chiprow { display: flex; flex-wrap: wrap; gap: .35rem; }
+.vy-typechip {
+  display: inline-flex; align-items: center; gap: .35rem;
+  font-size: .72rem; padding: .25rem .5rem; border-radius: .2rem;
+  border: 1px solid var(--vy-border); background: var(--vy-surface);
+}
+.vy-typechip .vy-dot { width: .6rem; height: .6rem; border-radius: 50%; flex: 0 0 auto; }
+.vy-copybtn {
+  border: 1px solid var(--vy-border-strong); background: var(--vy-surface);
+  border-radius: .2rem; padding: .15rem .4rem; cursor: pointer; font-size: .68rem;
+  color: var(--md-default-fg-color); margin-left: .4rem;
+}
+@media (max-width: 44rem) {
+  .vy-community__toolbar { top: 0; }
+}
+
+/* ── User-guide screenshots and clips ─────────────────────────────────────────────────────────── */
+/* App captures are dark; a hairline border and a soft shadow keep their edge on the light theme. */
+.md-typeset figure.vy-shot { margin: 1.2em auto; }
+.md-typeset .vy-shot img,
+.md-typeset .vy-shot video {
+  display: block; max-width: 100%; height: auto; margin: 0 auto;
+  border: 1px solid var(--md-default-fg-color--lightest); border-radius: 6px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, .18);
+  background: #1a1b1e;
+}
+.md-typeset .vy-shot figcaption { max-width: 40rem; margin: .6em auto 0; font-size: .68rem; }
